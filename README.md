@@ -30,6 +30,10 @@ next to `LethalFantasy.exe`; step 4 is then skipped.
 Needs 64-bit Windows 10 or 11. Windows may warn about an unknown publisher, because the program has no paid Windows
 certificate. If you are unsure, compare the SHA-256 of the zip with the one on the release page.
 
+**Which mods can it install?** RealityCheck and Text to Speech are ready, and Mod Menu and Save Guard come with the manager.
+The other mods follow one by one, each with its next release, because the manager installs only signed releases. Until then they show
+"Not signed yet". If you already have one of their official releases, it keeps working, and you can turn it off and on here.
+
 ## How a mod gets into your game
 
 ```mermaid
