@@ -13,6 +13,8 @@ shows which installed mods are signed. Unofficial fan project, not affiliated wi
 - **No "install anyway".** If a check fails, the manager does not install it.
 - **Undo.** Every change starts with a restore point. Undo only brings back files that are proven to be original. If a change fails, it is undone completely.
 
+<p align="center"><img src="docs/images/manager_window.png" alt="The main window: the mods as icons, with the details of RealityCheck on the right" width="800"></p>
+
 ## Install
 
 1. Download `LFModManager-<version>.zip` from this repository's Releases page and unzip it anywhere, for example in Downloads.
@@ -27,6 +29,28 @@ next to `LethalFantasy.exe`; step 4 is then skipped.
 
 Needs 64-bit Windows 10 or 11. Windows may warn about an unknown publisher, because the program has no paid Windows
 certificate. If you are unsure, compare the SHA-256 of the zip with the one on the release page.
+
+## How a mod gets into your game
+
+```mermaid
+flowchart LR
+    github["Release on GitHub"] --> ask1{"You accept the download?"}
+    ask1 -- "yes" --> check{"Signature valid, no virus reported?"}
+    check -- "yes" --> ask2{"You accept each change?"}
+    ask2 -- "yes" --> write["Restore point, then the files are written"]
+    write --> play["Start game: the files are checked again"]
+    ask1 -- "no" --> stop["Nothing is installed"]
+    check -- "no" --> stop
+    ask2 -- "no" --> stop
+    classDef step fill:#4c3a8f,stroke:#a78bfa,color:#ffffff
+    classDef bad fill:#7f1d2d,stroke:#fb7185,color:#ffffff
+    classDef good fill:#0b5f52,stroke:#2ee0c4,color:#ffffff
+    class ask1,ask2 step
+    class stop bad
+    class play good
+```
+
+Violet: your decision. The detailed diagrams, also of what the manager reads and writes, are in [How it works](docs/HOW_IT_WORKS.md).
 
 ## What the marks mean
 
