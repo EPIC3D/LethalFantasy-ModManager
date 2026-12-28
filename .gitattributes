@@ -1,0 +1,2 @@
+* text=auto
+tests/LFModManager.Tests/data/* -text

@@ -1,0 +1,7 @@
+<Project>
+  <!-- SourceLink cannot read a git repository in SHA-256 format and stops the build; it is not needed here. -->
+  <PropertyGroup>
+    <EnableSourceLink>false</EnableSourceLink>
+    <EnableSourceControlManagerQueries>false</EnableSourceControlManagerQueries>
+  </PropertyGroup>
+</Project>

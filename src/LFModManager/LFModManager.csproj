@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <!-- .NET Framework 4.8 is part of Windows 10/11: no runtime to install, nothing unpacked to %TEMP%. -->
+    <TargetFramework>net48</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <UseWPF>true</UseWPF>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>LFModManager</AssemblyName>
+    <RootNamespace>LFModManager</RootNamespace>
+    <Version>0.1.0</Version>
+    <AssemblyVersion>0.1.0.0</AssemblyVersion>
+    <Product>LethalFantasy Mod Manager</Product>
+    <Company>EPIC3D</Company>
+    <AssemblyTitle>LethalFantasy Mod Manager</AssemblyTitle>
+    <Description>Installs and updates signed LethalFantasy mods. Source: https://github.com/EPIC3D/LethalFantasy-ModManager</Description>
+    <Copyright>EPIC3D, zlib License</Copyright>
+    <ApplicationIcon>app.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <StartupObject>LFModManager.Program</StartupObject>
+    <DebugType>none</DebugType>
+    <AutoGenerateBindingRedirects>false</AutoGenerateBindingRedirects>
+    <GenerateSupportedRuntime>false</GenerateSupportedRuntime>
+  </PropertyGroup>
+  <!-- No packages on purpose: only what Windows already contains. -->
+  <ItemGroup>
+    <Resource Include="UI\logo.png" />
+    <Resource Include="UI\mods\*.png" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="System.Numerics" />
+    <Reference Include="System.Web" />
+    <Reference Include="System.Web.Extensions" />
+    <EmbeddedResource Include="..\..\LICENSE" LogicalName="LICENSE" />
+    <EmbeddedResource Include="bepinex_versions.json" LogicalName="bepinex_versions.json" />
+    <EmbeddedResource Include="known_releases.json" LogicalName="known_releases.json" />
+    <EmbeddedResource Include="LFSaveGuard.dll" LogicalName="LFSaveGuard.dll" />
+    <EmbeddedResource Include="LFModMenu.dll" LogicalName="LFModMenu.dll" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="LFModManager.Tests" />
+  </ItemGroup>
+</Project>

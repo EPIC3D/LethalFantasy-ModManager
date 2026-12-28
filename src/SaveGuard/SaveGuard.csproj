@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Optional plugin that comes inside the Mod Manager. Build it with tools\build_saveguard.ps1; the result is embedded in the manager. -->
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>LFSaveGuard</AssemblyName>
+    <RootNamespace>LFSaveGuard</RootNamespace>
+    <Version>0.1.0</Version>
+    <Company>EPIC3D</Company>
+    <Copyright>EPIC3D, zlib License</Copyright>
+    <DebugType>none</DebugType>
+    <Deterministic>true</Deterministic>
+    <!-- a game folder with BepInEx; nothing of the game itself is needed -->
+    <LethalFantasyDir Condition="'$(LethalFantasyDir)' == ''">..\..\..\beta_1.0.3</LethalFantasyDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="BepInEx" HintPath="$(LethalFantasyDir)\BepInEx\core\BepInEx.dll" Private="false" />
+    <Reference Include="0Harmony" HintPath="$(LethalFantasyDir)\BepInEx\core\0Harmony.dll" Private="false" />
+    <Reference Include="UnityEngine" HintPath="$(LethalFantasyDir)\LethalFantasy_Data\Managed\UnityEngine.dll" Private="false" />
+    <Reference Include="UnityEngine.CoreModule" HintPath="$(LethalFantasyDir)\LethalFantasy_Data\Managed\UnityEngine.CoreModule.dll" Private="false" />
+  </ItemGroup>
+</Project>

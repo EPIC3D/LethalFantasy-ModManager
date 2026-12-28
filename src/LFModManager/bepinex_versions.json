@@ -1,0 +1,146 @@
+{
+ "5.4.11": {
+  "BepInEx/core/0Harmony.dll": "53a2a7e3f2406d008f2277cb692c08080cab98fce13b4e778a7a04ca7f0a5c53",
+  "BepInEx/core/0Harmony20.dll": "91a842f071f11ee0781bfae2358fd35c784f01601400b22d71f16ad38d4fdaed",
+  "BepInEx/core/BepInEx.Harmony.dll": "d0739c4a13f369094cb164c205ee4cca5392bdd7241b9f242ee13f0d4c0b1856",
+  "BepInEx/core/BepInEx.Preloader.dll": "383c69bbcd53e048259a5c1c04f4684475a68e1e707ca065dac7c5230b60d143",
+  "BepInEx/core/BepInEx.dll": "a4391fe1521df6ec35f9b50ec6fc6b752907b44a17c4d2f733606c84a584a36e",
+  "BepInEx/core/HarmonyXInterop.dll": "27df0bb8a79068ec11209f062c8bb58e73beaf2ee13bb7dc4919a0e5fcf2141d",
+  "BepInEx/core/MonoMod.RuntimeDetour.dll": "c4be86546cc60044c7e1d2e33a60de81321f9d1f91dd3e71b028f666483d7ce3",
+  "BepInEx/core/MonoMod.Utils.dll": "2fbe51eba60c1b36972297d7af2a8e4f5b0433b74e501cccfca82c6f3cc33f03",
+  "winhttp.dll": "8f2180e951d9adee098f32149584b1c666aa799d6989a4c4712ff8169ec9a5eb"
+ },
+ "5.4.12": {
+  "BepInEx/core/0Harmony.dll": "e6a6b007a3ffc66e85d55853f83599ae5355924f128e7f1b015d9a14f08e919c",
+  "BepInEx/core/0Harmony20.dll": "4fa9e51fc8358cd65e77db6474f2e99ff78b119947c5d326b300277268407b67",
+  "BepInEx/core/BepInEx.Harmony.dll": "d0739c4a13f369094cb164c205ee4cca5392bdd7241b9f242ee13f0d4c0b1856",
+  "BepInEx/core/BepInEx.Preloader.dll": "26fa8186f570ce64cbff0fbf07cf2f8e333f86468a6a4d635d837c0b7ac0b996",
+  "BepInEx/core/BepInEx.dll": "1fcab889e61d6375c27de36fb1bcf3bde592b880c68a7c6c414c7afcb12e641b",
+  "BepInEx/core/HarmonyXInterop.dll": "7e1b072dc80a82af96fd30f59c9a5a147c1e5c1086a3a8e7ae8ca6f2b16f981a",
+  "BepInEx/core/MonoMod.RuntimeDetour.dll": "20d0fd579beb1bb497dc8fd8c4cc1aa83a52c46ffee85f6e3198273f3c6098f0",
+  "BepInEx/core/MonoMod.Utils.dll": "d51df191db0f791b8638a76527c212ac57aea896434cc1c8b907e69b0fda4fed",
+  "winhttp.dll": "cf9dd372ca0ddbe01153502c49f8f756197bb260001792fe766f6c0242dc7fc0"
+ },
+ "5.4.13": {
+  "BepInEx/core/0Harmony.dll": "94d13ba5e2231fef8cbb84eb372fa89d5b1f91ac5d6abbdfc6061f2d0c4b8569",
+  "BepInEx/core/0Harmony20.dll": "bcd4c7f8ef8c66a3cd95fe0e4e44c6372b2940987a3f33823b77123856903131",
+  "BepInEx/core/BepInEx.Harmony.dll": "d0739c4a13f369094cb164c205ee4cca5392bdd7241b9f242ee13f0d4c0b1856",
+  "BepInEx/core/BepInEx.Preloader.dll": "d5c3149698a0f3d1bc031ede0e05dba6587fcf64deb13aa05b4786c5073a80ce",
+  "BepInEx/core/BepInEx.dll": "827e34609c58ba554f9c8f7e6bab6e0e40b7ffe6bda829d45311a59eb7112d52",
+  "BepInEx/core/HarmonyXInterop.dll": "71c0945887d43a08beb27ec0d1656bc7995447cfe71fa0052c22e90d2e0f52bd",
+  "BepInEx/core/MonoMod.RuntimeDetour.dll": "20d0fd579beb1bb497dc8fd8c4cc1aa83a52c46ffee85f6e3198273f3c6098f0",
+  "BepInEx/core/MonoMod.Utils.dll": "d51df191db0f791b8638a76527c212ac57aea896434cc1c8b907e69b0fda4fed",
+  "winhttp.dll": "cf9dd372ca0ddbe01153502c49f8f756197bb260001792fe766f6c0242dc7fc0"
+ },
+ "5.4.14": {
+  "BepInEx/core/0Harmony.dll": "ff5cf44dd443f1196f0dbeac9f789945f0f5c28536f59ad1f9fb6de394b4279d",
+  "BepInEx/core/0Harmony20.dll": "2058639975413106a945371b78e3b5f8b9e67864e321a562c940adb198ae9df7",
+  "BepInEx/core/BepInEx.Harmony.dll": "d0739c4a13f369094cb164c205ee4cca5392bdd7241b9f242ee13f0d4c0b1856",
+  "BepInEx/core/BepInEx.Preloader.dll": "9d95b0ccba8f76d5a043f3b380157601acd9ed255dffeea41a0d16a4eefac019",
+  "BepInEx/core/BepInEx.dll": "32685432bc2422af288883cbd3ec30e614deb41df1a29cf338792d3737157ae1",
+  "BepInEx/core/HarmonyXInterop.dll": "c7796f3bcb579f54642e4f25dfeb9daa3b9c2844bfa7a5f2225786fbf2f3c065",
+  "BepInEx/core/MonoMod.RuntimeDetour.dll": "b247f33a5c972f355ae15abd680dae11e86a5067d35f357d81ba64959443bdc6",
+  "BepInEx/core/MonoMod.Utils.dll": "d46ed1eeb617f50f9a770f2265f571cf94b8cdfd6a29a37f026e36b576f40a8e",
+  "winhttp.dll": "cf9dd372ca0ddbe01153502c49f8f756197bb260001792fe766f6c0242dc7fc0"
+ },
+ "5.4.15": {
+  "BepInEx/core/0Harmony.dll": "9decb3a2203d8515ed1e2e44fa46438b6bc2785284530e77a357f4c7da70fe73",
+  "BepInEx/core/0Harmony20.dll": "02658c9e6348fbdd5bb860898589f85999fb05851adcf97f3e6d35d869778196",
+  "BepInEx/core/BepInEx.Harmony.dll": "d0739c4a13f369094cb164c205ee4cca5392bdd7241b9f242ee13f0d4c0b1856",
+  "BepInEx/core/BepInEx.Preloader.dll": "b37a2e35770b3450f3c96699d81eceefdc21e374081ed2a6d0df6dfe09fc8c02",
+  "BepInEx/core/BepInEx.dll": "894542b89c2f94beb5a8e4e85776800a61a4a6d14928d8dc0aa2dae9d239fb63",
+  "BepInEx/core/HarmonyXInterop.dll": "135268f13e3e69b204ab7c7ac379d245bcd365ce22fe339e26af5b416c1fe932",
+  "BepInEx/core/MonoMod.RuntimeDetour.dll": "a4c202f190fe1c10ee22729180115d5bfb78c557b7e7676ca7f9b293682dbc27",
+  "BepInEx/core/MonoMod.Utils.dll": "0f6da3edb3a52e8a76675f28612239596bc6647437823236e09834238217d1da",
+  "winhttp.dll": "cf9dd372ca0ddbe01153502c49f8f756197bb260001792fe766f6c0242dc7fc0"
+ },
+ "5.4.16": {
+  "BepInEx/core/0Harmony.dll": "7bd2bd6f87c1758047def40f2f0f024c877456ce7c01d68031358ee0c615d850",
+  "BepInEx/core/0Harmony20.dll": "5427e675dc1c35e995174bffa42bd947288c0fdbbf1936eb11e2282f5ceced85",
+  "BepInEx/core/BepInEx.Harmony.dll": "d0739c4a13f369094cb164c205ee4cca5392bdd7241b9f242ee13f0d4c0b1856",
+  "BepInEx/core/BepInEx.Preloader.dll": "d9306667bb926b6c6538c706c868b5d1db1625ac9e816005905b4b8ef92e6b1d",
+  "BepInEx/core/BepInEx.dll": "ea033d4d9c814bd0381dc82f0c4b0b1be7c652d66dc24f27372c8f482b88f7bb",
+  "BepInEx/core/HarmonyXInterop.dll": "c5a8a57b9460e4aa9fcc3df9d692b0130dfb07525fb6e86a1002ce717a29e549",
+  "BepInEx/core/MonoMod.RuntimeDetour.dll": "281bfb29c5e9cc4cb98b81e7afc0171ae12891a7b7370a98568d9e2a3060db50",
+  "BepInEx/core/MonoMod.Utils.dll": "4cc34a5c4278d78ce3f516bb3b43c9a5ed3509672dbba932e036746a9360a570",
+  "winhttp.dll": "cf9dd372ca0ddbe01153502c49f8f756197bb260001792fe766f6c0242dc7fc0"
+ },
+ "5.4.17": {
+  "BepInEx/core/0Harmony.dll": "7bd2bd6f87c1758047def40f2f0f024c877456ce7c01d68031358ee0c615d850",
+  "BepInEx/core/0Harmony20.dll": "8d694e7e17ea01654815bcfb3e4142d72a61e3bf332cca312763b8a438757d49",
+  "BepInEx/core/BepInEx.Harmony.dll": "d0739c4a13f369094cb164c205ee4cca5392bdd7241b9f242ee13f0d4c0b1856",
+  "BepInEx/core/BepInEx.Preloader.dll": "adc41c73790ae5363217c8d0b178a02ccb85c17925810e735f4bc1564315f01c",
+  "BepInEx/core/BepInEx.dll": "dc1cb6b58b962bda5aaa1d6b5f9ae14ec174f61836a1a1f96c1a040c7e8381f7",
+  "BepInEx/core/HarmonyXInterop.dll": "e818d779a52b4d779c6dc873f3e4b19287abbc948575629ab58d8252ff8955f2",
+  "BepInEx/core/MonoMod.RuntimeDetour.dll": "281bfb29c5e9cc4cb98b81e7afc0171ae12891a7b7370a98568d9e2a3060db50",
+  "BepInEx/core/MonoMod.Utils.dll": "4cc34a5c4278d78ce3f516bb3b43c9a5ed3509672dbba932e036746a9360a570",
+  "winhttp.dll": "cf9dd372ca0ddbe01153502c49f8f756197bb260001792fe766f6c0242dc7fc0"
+ },
+ "5.4.18": {
+  "BepInEx/core/0Harmony.dll": "258737a771ed40aee9a7cedf7abc8bdb0b47ca4e3d46aa0531d6ece42c041cb3",
+  "BepInEx/core/0Harmony20.dll": "d2b61af57908c0835c61a1f3c5a9f1ad11225db6469f19c96b0e4ffeaa364a91",
+  "BepInEx/core/BepInEx.Harmony.dll": "d0739c4a13f369094cb164c205ee4cca5392bdd7241b9f242ee13f0d4c0b1856",
+  "BepInEx/core/BepInEx.Preloader.dll": "1284a304f01f6df884eb43e063223bc017bbeda6d2e036409458218a341bffa8",
+  "BepInEx/core/BepInEx.dll": "2375e943e159eecf22b83df8acea0ac76d9a28663af0dcef965767efa5b4796c",
+  "BepInEx/core/HarmonyXInterop.dll": "c6cde79b908c879655cdac012f6ade7811167a9859e6e0e175b2939f1c8bbc95",
+  "BepInEx/core/MonoMod.RuntimeDetour.dll": "099a7fd0f65a27fa41db0551be60d10f0fe084a73d67c0266be905e7e2679a85",
+  "BepInEx/core/MonoMod.Utils.dll": "b7290c8fac34d105cd3798a7015a69b7e41d47d18fdf8bb644b1712ce1d3bd03",
+  "winhttp.dll": "cf9dd372ca0ddbe01153502c49f8f756197bb260001792fe766f6c0242dc7fc0"
+ },
+ "5.4.19": {
+  "BepInEx/core/0Harmony20.dll": "ec6227f1616d67c54d9ceb0280e95e1f1de3c7024c5e491c64766b373ad5e558",
+  "BepInEx/core/BepInEx.Harmony.dll": "d0739c4a13f369094cb164c205ee4cca5392bdd7241b9f242ee13f0d4c0b1856",
+  "BepInEx/core/BepInEx.Preloader.dll": "f8b9ea254a26db4ee432fe18746bd1c0f4b787e9a926b2336ced8605f42d1b71",
+  "BepInEx/core/BepInEx.dll": "dca5efa7fbfbd40b39da0ec43f5ad4585f56816d70da53f2270ee40f9bb1772c",
+  "BepInEx/core/HarmonyXInterop.dll": "9ec81af708f9e3385f42c9006ac19e41e5b64d29e0799926ed38ad502594f658",
+  "winhttp.dll": "cf9dd372ca0ddbe01153502c49f8f756197bb260001792fe766f6c0242dc7fc0"
+ },
+ "5.4.20": {
+  "BepInEx/core/0Harmony20.dll": "2f614365c5dbae5a9ba687caa45337db2a89d32e100070a70843719e127f5831",
+  "BepInEx/core/BepInEx.Harmony.dll": "d0739c4a13f369094cb164c205ee4cca5392bdd7241b9f242ee13f0d4c0b1856",
+  "BepInEx/core/BepInEx.Preloader.dll": "26dea83ccb56c3ae2da2ecb46e490e4d17b91980a6fc94bf2d93262bc7200539",
+  "BepInEx/core/BepInEx.dll": "dd06d2a45a3cd7ed11819621fb56405986456f1b5e33b13c300da9e47d450e3f",
+  "BepInEx/core/HarmonyXInterop.dll": "c094b9129f5c720c5390b2c9f0f8f3c47e546c73f5e9b79640c30c25204f2e7d",
+  "winhttp.dll": "cf9dd372ca0ddbe01153502c49f8f756197bb260001792fe766f6c0242dc7fc0"
+ },
+ "5.4.21": {
+  "BepInEx/core/0Harmony20.dll": "4b2fa06106044896e84d0a739a646333d98a34fa2c61c4d1eefc0bf96f964211",
+  "BepInEx/core/BepInEx.Harmony.dll": "d0739c4a13f369094cb164c205ee4cca5392bdd7241b9f242ee13f0d4c0b1856",
+  "BepInEx/core/BepInEx.Preloader.dll": "9678c74f47353a11afde4ab05887388bcbb69dffc4e28db93af1d1ce0b6ee635",
+  "BepInEx/core/BepInEx.dll": "475f794330ff7da4e70f892694498cf516d41eb9b064faa5797e09a1dd546b33",
+  "BepInEx/core/HarmonyXInterop.dll": "21222a7c25a2ddea5e53e9390a693c9b9858fc824b38f9cfe4a5049648c50b6d",
+  "winhttp.dll": "cf9dd372ca0ddbe01153502c49f8f756197bb260001792fe766f6c0242dc7fc0"
+ },
+ "5.4.22": {
+  "BepInEx/core/0Harmony20.dll": "f1f69690ccc7aae9156238c4115c09e9c9c7bd646d4524ff9091ae3e04667e23",
+  "BepInEx/core/BepInEx.Harmony.dll": "d0739c4a13f369094cb164c205ee4cca5392bdd7241b9f242ee13f0d4c0b1856",
+  "BepInEx/core/BepInEx.Preloader.dll": "d247b6a3b9a04f0d96105cda2961864a404aedb9193c59663aac5fa153d6ffbd",
+  "BepInEx/core/BepInEx.dll": "2674d3aecf3097bee817abe7e8bbcc42bf583df51402069d5fcd4fbed55017ce",
+  "BepInEx/core/HarmonyXInterop.dll": "8c26c96003c32742b8fa3d134f56782530be3a8ee8b8c662bde210190d1aac64",
+  "winhttp.dll": "cf9dd372ca0ddbe01153502c49f8f756197bb260001792fe766f6c0242dc7fc0"
+ },
+ "5.4.23.2": {
+  "BepInEx/core/0Harmony20.dll": "d256c5373692a184018f171144712460ced1a6f01562fde26e742b077b36cbd6",
+  "BepInEx/core/BepInEx.Harmony.dll": "d0739c4a13f369094cb164c205ee4cca5392bdd7241b9f242ee13f0d4c0b1856",
+  "BepInEx/core/BepInEx.Preloader.dll": "116f8b879b1b87566f5ce30106fc5d5718da69d3870315d184a4460379a765c7",
+  "BepInEx/core/BepInEx.dll": "c65b42034bc8ffb9f0b336e416dc3884e3f99fc5a5a89eb1f2ff7868412322cd",
+  "BepInEx/core/HarmonyXInterop.dll": "4d6175fa6dfee743423380f62fb5cc7f1811b469748538bd1b974ded34f3f907",
+  "winhttp.dll": "d3b62f4c9c3e2196ef82603c52d6b98c043a0d6c125c081fd33d7ca3798b41b8"
+ },
+ "5.4.23.3": {
+  "BepInEx/core/0Harmony20.dll": "553f73c1beba0f0401612820e2c5ba44bed2e1ec4db96596daea8b4766477070",
+  "BepInEx/core/BepInEx.Harmony.dll": "05d5a58c532dcd7e95bcc0835243b133c56954b11847f818c105e5b842e4ade3",
+  "BepInEx/core/BepInEx.Preloader.dll": "9ab1376bb0d4ca87b6b63d493d3ffd5f025e94ac401d47243f0e46fd771909bd",
+  "BepInEx/core/BepInEx.dll": "9fe4a88d4f949fcdb3222a05c1902fec94f99655501e5eb60408543492ce9884",
+  "BepInEx/core/HarmonyXInterop.dll": "c5f3c4f55e80f463b68ae61f63f01cbec2d1fa03153c6d16eeed8233708e6a3f",
+  "winhttp.dll": "93406d0a02e7c164b89828cbfe3b289930a112d2eca50bd4a52e72ece169e6a8"
+ },
+ "5.4.23.4": {
+  "BepInEx/core/0Harmony20.dll": "bbf97a2dca0298d9e27c1f0e2d5c2f96ecc1ae30aaa821ddec7b948a9f878ae3",
+  "BepInEx/core/BepInEx.Harmony.dll": "76dfe3bd2959ad12e5ef68bbb95b408f14eb5c54bdbbd56802dc681dedfc7bd7",
+  "BepInEx/core/BepInEx.Preloader.dll": "24ea4f141eb34631fd3a978abba1c6b4519a4c257b5f0716e09241ddf48a8628",
+  "BepInEx/core/BepInEx.dll": "a64ac503266928d4a939821fba912b0510ba4af50a9649072f0c408146abad63",
+  "BepInEx/core/HarmonyXInterop.dll": "48718fcb19f31f8a4549cb699ba890bf228b690983ba0c61fee81a1c76e4f851",
+  "winhttp.dll": "c8d4f45ca81979acda889aaa1b4334e010b70e4c3960b15d323d2829ab424257"
+ }
+}

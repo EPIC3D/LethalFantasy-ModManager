@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- A plain program, no test packages: see docs/DEVELOPING.md -->
+  <PropertyGroup><TargetFramework>net48</TargetFramework><OutputType>Exe</OutputType><LangVersion>latest</LangVersion></PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\LFModManager\LFModManager.csproj" />
+    <Reference Include="System.IO.Compression" />
+    <Reference Include="PresentationFramework" /><Reference Include="PresentationCore" /><Reference Include="WindowsBase" /><Reference Include="System.Xaml" />
+    <None Include="data\**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <!-- the plugin's own code, tested with the real Harmony when a game folder with BepInEx is there -->
+  <PropertyGroup>
+    <LethalFantasyDir Condition="'$(LethalFantasyDir)' == ''">$(MSBuildThisFileDirectory)..\..\..\beta_1.0.3</LethalFantasyDir>
+    <DefineConstants Condition="Exists('$(LethalFantasyDir)\BepInEx\core\0Harmony.dll')">$(DefineConstants);SAVEGUARD</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="$(DefineConstants.Contains('SAVEGUARD'))">
+    <Compile Include="..\..\src\SaveGuard\Guard.cs" Link="Guard.cs" />
+    <Reference Include="$(LethalFantasyDir)\BepInEx\core\0Harmony.dll" />
+    <Reference Include="$(LethalFantasyDir)\BepInEx\core\MonoMod.Utils.dll" />
+    <Reference Include="$(LethalFantasyDir)\BepInEx\core\MonoMod.RuntimeDetour.dll" />
+    <Reference Include="$(LethalFantasyDir)\BepInEx\core\Mono.Cecil.dll" />
+  </ItemGroup>
+</Project>
