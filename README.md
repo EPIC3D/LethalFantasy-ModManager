@@ -15,11 +15,15 @@ shows which installed mods are signed. Unofficial fan project, not affiliated wi
 
 ## Install
 
-1. Download `LFModManager-<version>.zip` from this repository's Releases page.
-2. Unzip it into the game folder, next to `LethalFantasy.exe`, and start `ModManager\LFModManager.exe`.
-   (Started from anywhere else, you choose the game folder, or allow a search of the listed places; then it offers to copy itself there.)
+1. Download `LFModManager-<version>.zip` from this repository's Releases page and unzip it anywhere, for example in Downloads.
+2. Start `LFModManager.exe`. It is the program itself, not an installer.
 3. Read and accept the security information, terms and license.
-4. Install BepInEx if it is missing, then choose your mods.
+4. Choose the game folder, or allow a search of the listed places. The manager then offers to copy itself into the folder
+   `ModManager` of the game and starts again from there. The downloaded files are no longer needed.
+5. Install BepInEx if it is missing, then choose your mods.
+
+Next time start `ModManager\LFModManager.exe` in the game folder. You can also unzip the download straight into the game folder,
+next to `LethalFantasy.exe`; step 4 is then skipped.
 
 Needs 64-bit Windows 10 or 11. Windows may warn about an unknown publisher, because the program has no paid Windows
 certificate. If you are unsure, compare the SHA-256 of the zip with the one on the release page.
