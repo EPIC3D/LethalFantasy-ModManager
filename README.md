@@ -1,4 +1,15 @@
-<p align="center"><img src="docs/images/modmanager_banner.svg" alt="LethalFantasy – Mod Manager" width="600"></p>
+<p align="center">
+  <img src="docs/images/modmanager_banner.svg" alt="LethalFantasy – Mod Manager" width="600">
+</p>
+
+<p align="center">
+  <img src="https://img.shields.io/github/downloads/EPIC3D/LethalFantasy-ModManager/total?color=green&label=Total%20Downloads" alt="Total Downloads">
+  <img src="https://img.shields.io/github/downloads/EPIC3D/LethalFantasy-ModManager/latest/total?color=blue&label=Latest%20Release" alt="Latest Release Downloads">
+</p>
+
+<h1 align="center">LethalFantasy Mod Manager</h1>
+
+<br>
 
 # LethalFantasy Mod Manager
 
