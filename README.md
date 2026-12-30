@@ -5,6 +5,7 @@
 <p align="center">
   <img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FEPIC3D%2FLethal-Fantasy-Projects%2Fmain%2Fdownloads.json&query=%24.repos.ModManager.total&color=green&label=Total%20Downloads" alt="Total Downloads">
   <img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FEPIC3D%2FLethal-Fantasy-Projects%2Fmain%2Fdownloads.json&query=%24.repos.ModManager.latest&color=blue&label=Latest%20Release" alt="Latest Release Downloads">
+  <img src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FEPIC3D%2FLethal-Fantasy-Projects%2Fmain%2Fdownloads.json&query=%24.via_manager&color=8b5cf6&label=Installs%20and%20updates%20with%20the%20manager" alt="Installs and updates with the manager">
 </p>
 
 <br>
