@@ -23,7 +23,7 @@ namespace LFModManager.Core
         public static readonly string[][] Use =
         {
             new[] { "Only the game folder", "The Mod Manager writes only inside the LethalFantasy folder. The only exception is optional: for SimHub Haptics it can write one line of text into SimHub's folder, and it asks first. It describes every installation step and waits for you to accept it. Its log, report, and backups are in the ModManager folder." },
-            new[] { "Internet", "It connects only to GitHub, to look for and download releases, to read a short list of new mods by EPIC3D (only shown, never installed from), to show the read me or license of a mod when you open it, and to read the newest version number of the game. GitHub sees your IP address, as with any website. No other data is sent." },
+            new[] { "Internet", "It connects only to GitHub, to look for and download releases, to read a short list of new mods by EPIC3D (only shown, never installed from), to show the read me, changelog or license of a mod when you open it, and to read the newest version number of the game. GitHub sees your IP address, as with any website. No other data is sent." },
             new[] { "Unofficial", "This is a fan-made project. It is not affiliated with the creator of LethalFantasy or with BepInEx. Do not report problems of a modded game to the game's creator; remove the mods and try again first." },
             new[] { "Licenses of others", "BepInEx and each mod have their own licenses. You find them on their pages." },
             new[] { "At your own risk", "The Mod Manager is free and comes without any warranty, as the zlib license below says." },

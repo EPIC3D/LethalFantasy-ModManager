@@ -130,7 +130,9 @@ namespace LFModManager.Core
         /// <summary>The settings files of a mod that exist now. They appear after the first start of the game with the mod.</summary>
         public static List<string> Of(Game game, InstalledMod mod)
         {
-            var names = mod.Mod == null ? new[] { mod.Guid + ".cfg" } : mod.Mod.ConfigNames.Concat(mod.Mod.Guids.Select(g => g + ".cfg"));
+            // an older version of the mod does not know the new name, even if such a file is there from a newer one
+            var older = mod.Mod?.ConfigSince != null && mod.Version != null && mod.Version < mod.Mod.ConfigSince;
+            var names = mod.Mod == null ? new[] { mod.Guid + ".cfg" } : (older ? new string[0] : mod.Mod.ConfigNames).Concat(mod.Mod.Guids.Select(g => g + ".cfg"));
             var found = names.Where(IsName).Select(n => Folder + n).Where(p => File.Exists(System.IO.Path.Combine(game.Root, p.Replace('/', '\\')))).ToList();
             // a file name of its own replaces the one made from the ID
             return mod.Mod != null && mod.Mod.ConfigNames.Length > 0 ? found.Take(1).ToList() : found;

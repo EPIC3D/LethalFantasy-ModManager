@@ -26,6 +26,11 @@ With `LFMM_PART=2/4` in the environment it runs every fourth test; four at once 
 
 Releases already online can be made installable the same way: download the zip, sign it, add the `.sig`.
 
+## Settings file of a mod
+
+If a mod opens a settings file with a name of its own, add it to `Catalog.cs`: `ConfigNames`, and `ConfigSince` = the first version that uses
+it. With older versions, *Settings* then still opens `<ID>.cfg`, the file they read.
+
 ## Mod icons
 
 `python tools/make_mod_icons.py` makes the pictures in `UI/mods` from the 32 px drawings in the mod repositories beside this one.

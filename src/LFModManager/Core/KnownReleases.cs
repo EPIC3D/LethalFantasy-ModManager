@@ -57,6 +57,8 @@ namespace LFModManager.Core
 
         public List<Version> GameVersions(string mod, string release) => GameSupport.Parse(all.FirstOrDefault(k => k.Mod == mod && k.Release == release)?.Game);
 
+        public List<Version> GameVersions(string mod, Version version) => GameSupport.Parse(version == null ? null : all.FirstOrDefault(k => k.Mod == mod && Util.ParseVersion(k.Release) == version)?.Game);
+
         public bool Signed(string mod, string release) => all.Any(k => k.Mod == mod && k.Release == release && k.Signed);
 
         static string FileName(string path)

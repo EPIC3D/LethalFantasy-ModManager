@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.1.1
+
+- **Settings** finds the new names of the settings files: `HandleWithCare.cfg`, `manabound.cfg`, `letitsnow.cfg`, `gamepad.cfg`, `virtualreality.cfg` and
+  `simhubhaptics.cfg`. With an older version of a mod it still opens the file that this version reads. The setup help for Gamepad and Virtual Reality uses them too.
+- **Changelog** button for every mod, also when its package does not contain the text; it is then read from GitHub.
+- **GitHub page** button for BepInEx.
+- A new Handle With Care copied by hand over 0.10.0 or older is no longer blocked: the old `LFPoke.dll` that stays beside it is recognised as an original.
+- Knows the checksums of the newest releases of all mods.
+
 ## 0.1.0
 
 First version: finds the game, installs BepInEx 5.4.23.5, installs / updates / turns off / removes signed mods, updates

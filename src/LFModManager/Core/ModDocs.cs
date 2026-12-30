@@ -19,15 +19,16 @@ namespace LFModManager.Core
     {
         const string Raw = "https://raw.githubusercontent.com/";
         public const string BepInExRepo = "BepInEx/BepInEx";
-        static readonly string[] Online = { "README.md", "LICENSE" };
+        static readonly string[] Online = { "README.md", "LICENSE", "CHANGELOG.md" };
         static readonly string[] First = { "readme", "license", "licence", "copying", "changelog" };
         const int Limit = 2 * 1024 * 1024;
 
         /// <summary>The only GitHub pages that may be fetched for reading.</summary>
-        public static bool Allowed(string url) => Catalog.Mods.Where(m => m.BuiltInPath == null).Select(m => m.Repo).Concat(new[] { BepInExRepo }).Any(r => Online.Any(f => url == Address(r, f)));
+        public static bool Allowed(string url) => Catalog.Mods.Where(m => m.BuiltInPath == null).Select(m => m.Repo).Concat(new[] { BepInExRepo }).Any(r => Online.Any(f => url == Address(r, f))) || url == Address(Catalog.ManagerRepo, Online[2]);
         static string Address(string repo, string file) => Raw + repo + "/HEAD/" + file;
 
         public static bool IsReadme(ModDoc d) => d.Name.StartsWith("readme", StringComparison.OrdinalIgnoreCase);
+        public static bool IsChangelog(ModDoc d) => d.Name.StartsWith("changelog", StringComparison.OrdinalIgnoreCase);
         public static bool IsLicense(ModDoc d) => new[] { "license", "licence", "copying" }.Any(n => d.Name.StartsWith(n, StringComparison.OrdinalIgnoreCase));
 
         public static List<ModDoc> Of(Game game, ModInfo mod, InstalledMod installed)
@@ -42,10 +43,17 @@ namespace LFModManager.Core
             }
             var docs = folders.Distinct(StringComparer.OrdinalIgnoreCase).SelectMany(f => FilesOf(game, f)).Where(IsText).Select(f => new ModDoc { Name = System.IO.Path.GetFileName(f), Path = game.Relative(f) }).ToList();
             if (mod != null && mod.BuiltInPath == null) AddOnline(docs, mod.Repo);
+            if (mod != null && !docs.Any(IsChangelog)) docs.Add(new ModDoc { Name = Online[2], Url = Address(mod.Repo, Online[2]) }); // the plugins inside the manager are in its own changelog
             return docs.OrderBy(d => { var i = Array.FindIndex(First, n => d.Name.StartsWith(n, StringComparison.OrdinalIgnoreCase)); return i < 0 ? 99 : i; }).ThenBy(d => d.Name, StringComparer.OrdinalIgnoreCase).ToList();
         }
 
-        public static List<ModDoc> OfBepInEx() { var d = new List<ModDoc>(); AddOnline(d, BepInExRepo); return d; }
+        public static List<ModDoc> OfBepInEx(Game game)
+        {
+            var d = new List<ModDoc>(); AddOnline(d, BepInExRepo);
+            try { if (File.Exists(game.Resolve("changelog.txt"))) d.Add(new ModDoc { Name = "changelog.txt", Path = "changelog.txt" }); } // comes in its zip
+            catch (ManagerException) { } // a link
+            return d;
+        }
 
         static void AddOnline(List<ModDoc> docs, string repo)
         {

@@ -266,7 +266,9 @@ static class Tests
         {
             var g = NewGame();
             var docs = ModDocs.Of(g, Pad, null);
-            True(docs.Count == 2 && docs.All(d => d.Url != null && ModDocs.Allowed(d.Url)), "from GitHub");
+            True(docs.Count == 3 && docs.All(d => d.Url != null && ModDocs.Allowed(d.Url)), "from GitHub");
+            foreach (var m in Catalog.Mods) { var c = ModDocs.Of(g, m, null).Single(ModDocs.IsChangelog); True(ModDocs.Allowed(c.Url) && c.Url.Contains(m.Repo + "/"), "changelog of " + m.Id); }
+            True(!ModDocs.OfBepInEx(g).Any(ModDocs.IsChangelog), "BepInEx without its text"); File.WriteAllText(g.Resolve("changelog.txt"), "c"); True(ModDocs.Read(g, new Web(), ModDocs.OfBepInEx(g).Single(ModDocs.IsChangelog)).Result == "c", "BepInEx with it"); File.Delete(g.Resolve("changelog.txt"));
             True(!ModDocs.Allowed("https://raw.githubusercontent.com/x/y/HEAD/README.md") && !ModDocs.Allowed(docs[0].Url + "?a=b") && !ModDocs.Allowed(docs[0].Url.Replace("https", "http")), "others refused");
             Refused(() => ModDocs.Read(g, new Web(), docs[0]), "no README.md");
             var w = new Web(); w.Pages[docs[0].Url] = System.Text.Encoding.UTF8.GetBytes("a\u202eb\r\nc");
@@ -525,11 +527,34 @@ static class Tests
             True(SignedList.Read(files[dll + ".signed"], Catalog.Mods[0], Key) == null && SignedList.Read(files[dll + ".signed"], Pad, new SignatureChecker()) == null && SignedList.Read(files[dll + ".signed"], Pad, Key) != null, "another mod, another key");
             g = NewGame(); Install(g, "pad-0.3.0.zip"); File.AppendAllText(g.Resolve(dll), "x"); True(State(g).Trust == Trust.Modified && State(g).Blocked, "changed after an install by the manager");
         });
-        foreach (var cfg in new[] { "RealityCheck|com.epicopy.realitycheck.cfg|realitycheck.cfg", "ModMenu|com.epicopy.lfmodmenu.cfg|modmenu.cfg" }.Select(n => n.Split((char)124))) Test("settings of " + cfg[0] + ": the old and the new file name", () =>
+        foreach (var mod in Catalog.Mods.Where(m => m.ConfigSince != null)) Test("settings of " + mod.Id + ": the old and the new file name", () =>
         {
-            var g = NewGame(); var rc = new InstalledMod { Mod = Catalog.Mods.Single(m => m.Id == cfg[0]), Name = cfg[0] }; Directory.CreateDirectory(g.Resolve("BepInEx/config"));
-            string Found() => string.Join(",", ConfigFile.Of(g, rc).Select(p => p.Split('/').Last())); void Put(string n) => File.WriteAllText(g.Resolve("BepInEx/config/" + n), "[General]\n");
-            True(Found() == "", "none"); Put(cfg[1]); True(Found() == cfg[1], "old"); Put(cfg[2]); True(Found() == cfg[2], "new");
+            var g = NewGame(); var i = new InstalledMod { Mod = mod, Name = mod.Name, Version = mod.ConfigSince }; Directory.CreateDirectory(g.Resolve("BepInEx/config")); string before = mod.Guids[0] + ".cfg", now = mod.ConfigNames.Single();
+            string Found() => string.Join(",", ConfigFile.Of(g, i).Select(p => p.Split('/').Last())); void Put(string n) => File.WriteAllText(g.Resolve("BepInEx/config/" + n), "[General]\n");
+            True(Found() == "", "none"); Put(before); True(Found() == before, "updated, the game has not run yet"); Put(now); True(Found() == now, "both"); i.Version = null; True(Found() == now, "unknown version");
+            var s = mod.ConfigSince; i.Version = s.Build > 0 ? new Version(s.Major, s.Minor, s.Build - 1, 0) : new Version(s.Major, s.Minor - 1, 9, 0); True(Found() == before, "an older version reads the old file"); File.Delete(g.Resolve("BepInEx/config/" + before)); True(Found() == "", "and not the new one");
+        });
+        // LFMM_RELEASES = a folder with all official zips: <mod>/old/*.zip and <mod>/new/*.zip with its .sig
+        if (Environment.GetEnvironmentVariable("LFMM_RELEASES") is string official) foreach (var mod in Catalog.Mods.Where(m => m.BuiltInPath == null)) foreach (var z in Directory.GetFiles(Path.Combine(official, mod.Id, "old"), "*.zip")) Test("official release to the signed one: " + Path.GetFileName(z), () =>
+        {
+            var real = new SignatureChecker(); ScanResult S(Game x) => new Scanner(x, real).Scan(); Tasks K(Game x) => new Tasks(x, real, new Web(), new Yes(), () => false);
+            void Copy(Game to, string zip) { foreach (var f in Package.Unzip(File.ReadAllBytes(zip))) Put(to, mod.FileMap.TryGetValue(f.Key.Split((char)47).Last(), out var p) ? p : f.Key.StartsWith("BepInEx/") ? f.Key : mod.FileMap.Count > 0 && f.Key.EndsWith(".signed") ? "BepInEx/plugins/" + f.Key : f.Key, f.Value); }
+            var next = Directory.GetFiles(Path.Combine(official, mod.Id, "new"), "*.zip").Single();
+            string Found(Game x) => string.Join(",", ConfigFile.Of(x, S(x).Of(mod)).Select(p => p.Split('/').Last())); string All(Game x) => string.Join(" / ", S(x).Installed.Select(i => i.Name + " " + i.Version + " " + i.TrustText + " [" + string.Join(", ", i.Files.Keys) + "]"));
+            var h = NewGame(); Copy(h, next); True(S(h).MayStart && S(h).Of(mod).Trust == Trust.Signed && S(h).Of(mod).ByHand && S(h).Of(mod).GameVersions.Count > 0, "signed one by hand: " + All(h));
+            {
+                var what = Path.GetFileName(z) + ": "; var g = NewGame(); Copy(g, z); var s = S(g); True(s.MayStart && s.Of(mod)?.Proven == true, what + "fine before: " + All(g)); var version = s.Of(mod).Version; var dlls = s.Of(mod).Files.Keys.ToList();
+                string before = mod.Guids[0] + ".cfg", now = mod.ConfigNames.Single(), folder = "BepInEx/config/"; if (mod.ConfigSince == null) before = now; Put(g, folder + before, Encoding.UTF8.GetBytes("[General]\nMine = 1\n")); True(Found(g) == before, what + "settings before");
+                True(K(g).InstallFile(next).Result, what + "update"); s = S(g); True(s.MayStart && s.Of(mod).Trust == Trust.Signed && s.Of(mod).Version > version && s.Installed.Count(i => i.Mod == mod || i.Mod == null) == 1, what + "one signed copy: " + All(g));
+                foreach (var d in dlls.Where(d => !s.Of(mod).Files.ContainsKey(d))) True(!File.Exists(g.Resolve(d)), what + "left behind: " + d);
+                True(Found(g) == before && File.ReadAllText(g.Resolve(folder + before)).Contains("Mine = 1"), what + "settings kept");
+                if (before != now) { File.Move(g.Resolve(folder + before), g.Resolve(folder + now)); True(Found(g) == now && ConfigFile.Value(g, s.Of(mod), "General", "Mine") == "1", what + "settings after the first start"); }
+                True(K(g).Undo(mod.Id, mod.Name).Result && S(g).MayStart && S(g).Of(mod).Proven && S(g).Of(mod).Version == version && File.Exists(g.Resolve(folder + now)), what + "undone: " + All(g)); if (before != now) True(Found(g) == "", what + "the old version does not read the new file");
+                g = NewGame(); Copy(g, z); Copy(g, next); s = S(g); True(s.MayStart && s.Of(mod).Trust == Trust.Signed && s.Of(mod).ByHand && s.Of(mod).Version > version && s.Of(mod).GameVersions.Count > 0, what + "signed one copied over it by hand: " + All(g));
+                foreach (var d in s.Of(mod).Files.Keys.Where(f => f.EndsWith(".dll")).ToList()) { var good = File.ReadAllBytes(g.Resolve(d)); File.AppendAllText(g.Resolve(d), "x"); True(S(g).Of(mod).Blocked, what + "one of them changed: " + d); File.WriteAllBytes(g.Resolve(d), good); }
+                True(K(g).SetEnabled(mod, false).Result && S(g).Of(mod).Disabled && K(g).SetEnabled(mod, true).Result && S(g).MayStart, what + "off and on"); True(K(g).Uninstall(mod).Result && S(g).Of(mod) == null && K(g).Undo(mod.Id, mod.Name).Result && S(g).MayStart && S(g).Of(mod).Proven, what + "removed and back: " + All(g));
+                True(K(g).InstallFile(next).Result && S(g).MayStart && S(g).Of(mod).Trust == Trust.Signed && S(g).Installed.Count(i => i.Mod == mod || i.Mod == null) == 1, what + "the manager puts it right: " + All(g));
+            }
         });
         Test("a failing write is undone completely", () =>
         {

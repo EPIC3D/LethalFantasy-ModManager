@@ -345,7 +345,8 @@ namespace LFModManager.UI
             else if (scan.BepInExTrust == Trust.Modified || scan.BepInExOff != null) buttons.Add(ActionButton("Restore original", true, async () => await Run(t => t.InstallBepInEx())));
             else if (scan.BepInEx != null && scan.BepInEx.Major == 5 && scan.BepInEx < pinned) buttons.Add(ActionButton("Update to " + pinned, true, async () => await Run(t => t.InstallBepInEx())));
             AddUndo(buttons, "BepInEx", "BepInEx");
-            AddReading(buttons, "BepInEx", null, ModDocs.OfBepInEx());
+            AddReading(buttons, "BepInEx", null, ModDocs.OfBepInEx(game));
+            AddPage(buttons, Catalog.BepInExPage);
             if (lastRun != null)
             {
                 var log = ActionButton("Open log", false, () => { Process.Start(System.IO.Path.Combine(Environment.SystemDirectory, "notepad.exe"), "\"" + game.Resolve(LastRun.LogPath) + "\""); return Task.CompletedTask; });
@@ -401,9 +402,7 @@ namespace LFModManager.UI
             if (m.Id == PlayHelp.Vr) Help("Setup help", () => HelpWindow.Vr(game, Scan, NewTasks));
             if (m.Id == PlayHelp.Pad) Help("Setup help", () => HelpWindow.Pad(game, Scan, NewTasks));
             AddReading(buttons, m.Name, i, docs);
-            var page = ActionButton("GitHub page", false, () => { Process.Start(m.Page); return Task.CompletedTask; });
-            page.Tag = "read";
-            buttons.Add(page);
+            AddPage(buttons, m.Page);
             if (m.Id == "TTS")
             {
                 var guide = docs.FirstOrDefault(d => d.Name.Equals("VOICE_PACKS.md", StringComparison.OrdinalIgnoreCase));
@@ -570,7 +569,16 @@ namespace LFModManager.UI
                 buttons.Add(b);
             }
             Read("Read me", docs.FirstOrDefault(ModDocs.IsReadme));
+            Read("Changelog", docs.FirstOrDefault(ModDocs.IsChangelog));
             Read("License", docs.FirstOrDefault(ModDocs.IsLicense));
+        }
+
+        void AddPage(List<Button> buttons, string page)
+        {
+            var b = ActionButton("GitHub page", false, () => { Process.Start(page); return Task.CompletedTask; });
+            b.ToolTip = "Opens " + page + " in your browser.";
+            b.Tag = "read";
+            buttons.Add(b);
         }
 
         readonly Stopwatch moved = new Stopwatch(); // since another tile, or none, was chosen

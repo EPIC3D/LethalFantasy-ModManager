@@ -1,6 +1,17 @@
 [
  {
   "Mod": "HandleWithCare",
+  "Release": "0.11.1",
+  "Zip": "LethalFantasy-HandleWithCare-0.11.1.zip",
+  "ZipSha256": "a17c1d3a12140a77f3b3ab3d49e372a0b40afa3940d416537457bfa105b7a559",
+  "Signed": true,
+  "Game": "1.0.3",
+  "Files": {
+   "HandleWithCare.dll": "70018b6aad12e9fab5273610e997521c12c37dbd11a8b0c3b6cb5ee7303074f3"
+  }
+ },
+ {
+  "Mod": "HandleWithCare",
   "Release": "0.11.0",
   "Zip": "LethalFantasy-HandleWithCare-0.11.0.zip",
   "ZipSha256": "6521998f4d28e24e9ea8d893eec13f0586fa4445cbb9bdbbcdc2375bfe773942",
@@ -140,6 +151,18 @@
   "Game": "1.0.3",
   "Files": {
    "LFPoke.dll": "5c327d0572435a779aa0f9e48ff4f9adc7d9781c9c5e92ef870227ac22fe8913"
+  }
+ },
+ {
+  "Mod": "Manabound",
+  "Release": "v0.2.2",
+  "Zip": "LethalFantasy-Manabound-0.2.2.zip",
+  "ZipSha256": "6d7cce9a500f0eeb8c28d40ef05cf2f778ea132cdd25c0b9e5995dfdad7c1003",
+  "Signed": true,
+  "Game": "1.0.3",
+  "Files": {
+   "manabound.dll": "c104233d5f4ba43e65239c4b94d78f0e396689f45bde5d686efb2684ad82dad1",
+   "manabound.bundle": "9f9123d1f334468a8a4cc0489506c96887f4e621f56224b07f0a99a2b25e6097"
   }
  },
  {
@@ -335,6 +358,18 @@
  },
  {
   "Mod": "LetItSnow",
+  "Release": "0.3.1",
+  "Zip": "LethalFantasy-LetItSnow-0.3.1.zip",
+  "ZipSha256": "751d6d98011f72474933d5355ae5d2cbf60f1feb50918f1a0d55f2362a8ac999",
+  "Signed": true,
+  "Game": "1.0.3",
+  "Files": {
+   "letitsnow.dll": "f99cd5d9ffecd59bec9542411bd2b4f9f1be03719a69c349d09811f50d2f31b4",
+   "letitsnow.bundle": "4b22b374a26497383f85e1aefc7a0e5f0eafa56436d67f3fa3a74971e4a95326"
+  }
+ },
+ {
+  "Mod": "LetItSnow",
   "Release": "0.3.0",
   "Zip": "LethalFantasy-LetItSnow-0.3.0.zip",
   "ZipSha256": "d43cb71fabc50f9d39bb7a4e466925c25ac5bda58797167fa01fd6016b4376fe",
@@ -426,6 +461,17 @@
  },
  {
   "Mod": "Gamepad",
+  "Release": "0.1.2",
+  "Zip": "LethalFantasy-Gamepad-0.1.2.zip",
+  "ZipSha256": "a62ab912b65ce7c1a622ad23b0443aeaae660c678ab82919302fd180a8204824",
+  "Signed": true,
+  "Game": "1.0.3",
+  "Files": {
+   "LFGamepad.dll": "20a135cad16ea125f19d57d9909d32eb7235d93ead9cf08d2d94cc7ea8db008d"
+  }
+ },
+ {
+  "Mod": "Gamepad",
   "Release": "0.1.1",
   "Zip": "LethalFantasy-Gamepad-0.1.1.zip",
   "ZipSha256": "4bde6899b451b6a1b005be8b63cecda7abd8d9e8ef73953aa45d27c1c6dc6e22",
@@ -444,6 +490,22 @@
   "Game": "1.0.3",
   "Files": {
    "LFGamepad.dll": "26a1b6470587cef1bf4207575347d610474927e9e617f4943c32166086c44b0e"
+  }
+ },
+ {
+  "Mod": "VirtualReality",
+  "Release": "0.1.3",
+  "Zip": "LethalFantasy-VirtualReality-0.1.3.zip",
+  "ZipSha256": "5f945eec2f3b36d957c0bdf59579cc25d09ac63ec6a5178441d27450b91368d4",
+  "Signed": true,
+  "Game": "1.0.3",
+  "Files": {
+   "LFVR.Preloader.dll": "6ea8cb5fad04a4fe482a6aec9656f349cf134a7867b16d8b1a2d9c66e44f9a3d",
+   "LFVR.dll": "5474c12dfdff03d145d72be88ffa3101945bc5f8fb44f5146548cf78878ff926",
+   "Unity.XR.Management.dll": "9b3d576b0935a13d4878b09479fa2784159b1519504d71ef5cd682454f993a13",
+   "Unity.XR.OpenXR.dll": "c2b0ced2ff724c6281b4eee88201917569a5935cbe6f238b89086adb3606a5bc",
+   "openxr_loader.dll": "47d29b2f0e7df7fb367af5ce36fd428df0511f86fab6a279c4971f20237e0d2d",
+   "UnityOpenXR.dll": "de72c50d3b99ef05482d4ea658acad2faa236b24c8398773bddc4f2c3c65448e"
   }
  },
  {
@@ -492,6 +554,17 @@
    "Unity.XR.OpenXR.dll": "c2b0ced2ff724c6281b4eee88201917569a5935cbe6f238b89086adb3606a5bc",
    "openxr_loader.dll": "47d29b2f0e7df7fb367af5ce36fd428df0511f86fab6a279c4971f20237e0d2d",
    "UnityOpenXR.dll": "de72c50d3b99ef05482d4ea658acad2faa236b24c8398773bddc4f2c3c65448e"
+  }
+ },
+ {
+  "Mod": "SimHubHaptics",
+  "Release": "v1.4.0",
+  "Zip": "LethalFantasy-SimHub-Haptics-1.4.0.zip",
+  "ZipSha256": "b8491a8812d1343e2a9fd7de2fc3e144ede308953bcdd4e702b3eabee54be61c",
+  "Signed": true,
+  "Game": "1.0.3",
+  "Files": {
+   "SimHubTelemetry.dll": "0b79406509ee8bdf2af7a8ba83c61203af903c5c7bc1565c196a6975ae37ed25"
   }
  },
  {

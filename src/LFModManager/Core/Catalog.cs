@@ -13,6 +13,8 @@ namespace LFModManager.Core
         public string[] OldGuids = new string[0];
         /// <summary>Settings files with a name of their own, before the usual ID.cfg.</summary>
         public string[] ConfigNames = new string[0];
+        /// <summary>The first version that uses ConfigNames; older ones use ID.cfg. null = all versions.</summary>
+        public Version ConfigSince;
         /// <summary>For packages without the BepInEx folder layout: file in the zip -> place in the game folder.</summary>
         public Dictionary<string, string> FileMap = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         /// <summary>A plugin that comes inside this program (and is covered by its signature): its place in the game folder; null = a normal mod.</summary>
@@ -48,6 +50,7 @@ namespace LFModManager.Core
 
         // BepInEx is not signed by us, so one tested version is pinned by its SHA-256.
         public const string BepInExVersion = "5.4.23.5";
+        public const string BepInExPage = "https://github.com/BepInEx/BepInEx";
         public const string BepInExUrl = "https://github.com/BepInEx/BepInEx/releases/download/v5.4.23.5/BepInEx_win_x64_5.4.23.5.zip";
         public const string BepInExSha256 = "82f9878551030f54657792c0740d9d51a09500eeae1fba21106b0c441e6732c4";
 
@@ -85,28 +88,28 @@ namespace LFModManager.Core
         public static readonly ModInfo[] Mods =
         {
             new ModInfo { Id = "HandleWithCare", Name = "Handle With Care", Repo = "EPIC3D/LethalFantasy-HandleWithCare",
-                Description = "Poke, pat and tickle in the lobby.", Guids = new[] { "com.epicopy.lfpoke" } },
+                Description = "Poke, pat and tickle in the lobby.", Guids = new[] { "com.epicopy.lfpoke" }, ConfigNames = new[] { "HandleWithCare.cfg" }, ConfigSince = new Version(0, 11, 1) },
             new ModInfo { Id = "Manabound", Name = "Manabound", Repo = "EPIC3D/LethalFantasy-Manabound",
-                Description = "A small hidden story during a run.", Guids = new[] { "com.epicopy.manabound" } },
+                Description = "A small hidden story during a run.", Guids = new[] { "com.epicopy.manabound" }, ConfigNames = new[] { "manabound.cfg" }, ConfigSince = new Version(0, 2, 2) },
             new ModInfo { Id = "RealityCheck", Name = "RealityCheck", Repo = "EPIC3D/LethalFantasy-RealityCheck",
-                Description = "Real sizes and physics.", Guids = new[] { "com.epicopy.realitycheck" }, ConfigNames = new[] { "realitycheck.cfg" },
+                Description = "Real sizes and physics.", Guids = new[] { "com.epicopy.realitycheck" }, ConfigNames = new[] { "realitycheck.cfg" }, ConfigSince = new Version(0, 7, 1),
                 Note = "The MODS tab in the game's settings is a mod of its own here: Mod Menu." },
             new ModInfo { Id = "LetItSnow", Name = "Let It Snow", Repo = "EPIC3D/LethalFantasy-LetItSnow",
-                Description = "Adds snow to the levels.", Guids = new[] { "com.epicopy.letitsnow" } },
+                Description = "Adds snow to the levels.", Guids = new[] { "com.epicopy.letitsnow" }, ConfigNames = new[] { "letitsnow.cfg" }, ConfigSince = new Version(0, 3, 1) },
             new ModInfo { Id = "TTS", Name = "Text to Speech", Repo = "EPIC3D/LethalFantasy-TTS",
                 Description = "Voices the dialogue.", Guids = new[] { "com.epicopy.claude.lethalfantasytts" }, ConfigNames = new[] { "lf-tts.cfg" },
                 OldGuids = new[] { "com.epicopy.copilot.lethalfantasytts" },
                 Note = "The voices are your own files; the Mod Manager never changes them." },
             new ModInfo { Id = "Gamepad", Name = "Gamepad", Repo = "EPIC3D/LethalFantasy-Gamepad",
-                Description = "Controller support.", Guids = new[] { "com.epicopy.lethalfantasygamepad" } },
+                Description = "Controller support.", Guids = new[] { "com.epicopy.lethalfantasygamepad" }, ConfigNames = new[] { "gamepad.cfg" }, ConfigSince = new Version(0, 1, 2) },
             new ModInfo { Id = "VirtualReality", Name = "Virtual Reality", Repo = "EPIC3D/LethalFantasy-VirtualReality",
-                Description = "Play in VR through OpenXR.", Guids = new[] { "com.epicopy.lethalfantasyvr" },
+                Description = "Play in VR through OpenXR.", Guids = new[] { "com.epicopy.lethalfantasyvr" }, ConfigNames = new[] { "virtualreality.cfg" }, ConfigSince = new Version(0, 1, 3),
                 Note = "Needs an OpenXR headset. The mod adds its own runtime files to the game when the game starts; the manager does not track those." },
             new ModInfo { Id = "SimHubHaptics", Name = "SimHub Haptics", Repo = "EPIC3D/LethalFantasy-SimHub-Haptics",
-                Description = "Haptic feedback through SimHub.", Guids = new[] { "com.epicopy.copilot.simhubtelemetry" },
+                Description = "Haptic feedback through SimHub.", Guids = new[] { "com.epicopy.copilot.simhubtelemetry" }, ConfigNames = new[] { "simhubhaptics.cfg" }, ConfigSince = new Version(1, 4, 0),
                 FileMap = { ["SimHubTelemetry.dll"] = "BepInEx/plugins/SimHubTelemetry.dll" },
                 Note = "Needs SimHub. Setup help shows what is still missing." },
-            new ModInfo { Name = "Mod Menu", Id = "ModMenu", Repo = ManagerRepo, Guids = new[] { "com.epicopy.lfmodmenu" }, ConfigNames = new[] { "modmenu.cfg" }, BuiltInPath = "BepInEx/plugins/LFModMenu/LFModMenu.dll", AlsoIn = "RealityCheck", BuiltInGame = "1.0.3",
+            new ModInfo { Name = "Mod Menu", Id = "ModMenu", Repo = ManagerRepo, Guids = new[] { "com.epicopy.lfmodmenu" }, ConfigNames = new[] { "modmenu.cfg" }, ConfigSince = new Version(0, 3, 1), BuiltInPath = "BepInEx/plugins/LFModMenu/LFModMenu.dll", AlsoIn = "RealityCheck", BuiltInGame = "1.0.3",
                 Description = "Adds a MODS tab to the game's settings, where you change the settings of your mods while you play.",
                 BuiltInText = "Writes one plugin into the game folder. When the game runs, it adds the MODS tab to the settings and writes the settings you change there. You can turn it off or remove it at any time; the other mods do not need it.",
                 Note = "Comes with this Mod Manager; nothing is downloaded. RealityCheck up to 0.7.0 brought the same plugin; a copy from there keeps working." },

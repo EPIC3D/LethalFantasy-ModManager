@@ -152,7 +152,7 @@ namespace LFModManager.Core
                     if (claimed.Add(d.Key)) item.Files[d.Key] = d.Value.Hash;
                 if (mod.BuiltInPath != null) item.Trust = item.Files.Count > 0 && item.Files.Values.All(h => h == Util.Sha256(mod.BuiltInFile)) ? Trust.Signed : Trust.Unsigned;
                 else Judge(item, pack);
-                if (item.Trust != Trust.Signed && mod.BuiltInPath == null) FindOrigin(item, Mine, pack);
+                if (item.Trust != Trust.Signed && mod.BuiltInPath == null) FindOrigin(item, Mine, pack, o => plugins.TryGetValue(o, out var x) ? x.FirstOrDefault(i => mod.Owns(i.Guid))?.Version : null);
                 else if (item.Trust == Trust.Unsigned && mod.AlsoIn != null) 
                 {
                     // each copy for itself: an old one may lie in another folder beside the new one, and BepInEx loads only the newest
@@ -187,20 +187,35 @@ namespace LFModManager.Core
                 var data = File.Exists(game.Resolve(path)) ? ReadOrNull(game.Resolve(path)) : null;
                 if (data != null && l.Value.Has(path, Util.Sha256(data))) return GameSupport.Of(new Dictionary<string, byte[]> { [path] = data });
             }
-            return new List<Version>();
+            return known.GameVersions(item.Mod.Id, item.Version); // copied without that text
+        }
+
+        /// <summary>
+        /// A dll had another name in older releases, so copying a new one over it by hand leaves the old one there. BepInEx loads only the newest
+        /// with the same ID. The files without such older copies; one is left out only if it is itself an unchanged official release.
+        /// </summary>
+        Dictionary<string, string> WithoutOlder(ModInfo mod, Dictionary<string, string> programs, Func<string, Version> version)
+        {
+            var versions = programs.Keys.Select(p => new { Path = p, Version = version(p) }).Where(p => p.Version != null).ToList();
+            var older = versions.Where(p => p.Version < versions.Max(v => v.Version) && known.Find(mod.Id, null, new Dictionary<string, string> { [p.Path] = programs[p.Path] }, out _) == Origin.Official).Select(p => p.Path).ToList();
+            return programs.Where(p => !older.Contains(p.Key)).ToDictionary(p => p.Key, p => p.Value);
         }
 
         /// <summary>Without a signed package that fits: is it an original that was copied in by hand?</summary>
-        void FindOrigin(InstalledMod item, Func<string, bool> mine, Package pack)
+        void FindOrigin(InstalledMod item, Func<string, bool> mine, Package pack, Func<string, Version> version)
         {
             var bundles = item.Files.Keys.Select(f => Path.GetDirectoryName(game.Resolve(f))).Distinct(StringComparer.OrdinalIgnoreCase)
                 .Where(d => !d.Equals(game.Resolve("BepInEx/plugins"), StringComparison.OrdinalIgnoreCase)).SelectMany(d => Directory.GetFiles(d, "*.bundle")).Select(game.Relative).Where(mine).ToList();
             var programs = item.Files.Where(f => IsDll(f.Key)).ToDictionary(f => f.Key, f => f.Value);
             foreach (var b in bundles) programs[b] = Hash(ReadOrNull(game.Resolve(b)));
             var lists = Lists(item.Mod, programs.Keys);
-            var list = lists.FirstOrDefault(l => l.Value.HasAll(programs)).Key;
-            string release = null;
-            var origin = list != null ? Origin.Official : known.Find(item.Mod.Id, item.Version, programs, out release);
+            string list = null, release = null; var origin = Origin.Unknown;
+            foreach (var files in new[] { programs, WithoutOlder(item.Mod, programs, version) })
+            {
+                list = lists.FirstOrDefault(l => l.Value.HasAll(files)).Key;
+                origin = list != null ? Origin.Official : known.Find(item.Mod.Id, item.Version, files, out release);
+                if (origin == Origin.Official) break;
+            }
             if (origin != Origin.Official && lists.Count > 0) { origin = Origin.Differs; release = Util.Show(item.Version); }
             // a package is kept: only another version, copied over it by hand, is no change of that package
             if (item.Trust == Trust.Modified && (origin != Origin.Official || item.Version == pack.Version)) return;
@@ -280,7 +295,8 @@ namespace LFModManager.Core
             if (files.ContainsKey(zipPath)) return no;
             var programs = placed.Where(f => IsDll(f.Key) || f.Key.EndsWith(".bundle", StringComparison.OrdinalIgnoreCase)).ToDictionary(f => f.Key, f => Util.Sha256(f.Value));
             var lists = Lists(mod, programs.Keys).Values.Concat(placed.Where(f => f.Key.EndsWith(SignedList.Ending, StringComparison.OrdinalIgnoreCase)).Select(f => SignedList.Read(f.Value, mod, checker)));
-            return programs.Count > 0 && (known.Find(mod.Id, null, programs, out _) == Origin.Official || lists.Any(l => l != null && l.HasAll(programs))) ? null : no;
+            bool Original(Dictionary<string, string> p) => p.Count > 0 && (known.Find(mod.Id, null, p, out _) == Origin.Official || lists.Any(l => l != null && l.HasAll(p)));
+            return Original(programs) || Original(WithoutOlder(mod, programs, p => IsDll(p) ? Package.Plugins(files[p]).FirstOrDefault(i => mod.Owns(i.Guid))?.Version : null)) ? null : no;
         }
 
         void JudgeBepInEx(ScanResult result)

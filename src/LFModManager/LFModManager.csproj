@@ -7,8 +7,8 @@
     <LangVersion>latest</LangVersion>
     <AssemblyName>LFModManager</AssemblyName>
     <RootNamespace>LFModManager</RootNamespace>
-    <Version>0.1.0</Version>
-    <AssemblyVersion>0.1.0.0</AssemblyVersion>
+    <Version>0.1.1</Version>
+    <AssemblyVersion>0.1.1.0</AssemblyVersion>
     <Product>LethalFantasy Mod Manager</Product>
     <Company>EPIC3D</Company>
     <AssemblyTitle>LethalFantasy Mod Manager</AssemblyTitle>

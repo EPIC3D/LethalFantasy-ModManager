@@ -61,7 +61,7 @@ A mod that was not tested with your game version is only marked, never blocked.
 
 ```mermaid
 flowchart LR
-    github["GitHub: releases, signatures, newest game version, list of new mods, read me and license texts"] -- "read" --> manager["Mod Manager"]
+    github["GitHub: releases, signatures, newest game version, list of new mods, read me, changelog and license texts"] -- "read" --> manager["Mod Manager"]
     manager -- "each file checked" --> antivirus["Your antivirus"]
     manager -- "writes, after you accept" --> folder
     subgraph folder["LethalFantasy folder"]

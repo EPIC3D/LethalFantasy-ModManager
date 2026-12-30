@@ -61,7 +61,7 @@ command that starts it is shown.
 
 ## Privacy
 
-Only GitHub is contacted, only to look for and download releases, to read a short list of new mods by EPIC3D (only shown, never installed from), to show the read me or license of a mod when you ask for it, and to read the newest game version
+Only GitHub is contacted, only to look for and download releases, to read a short list of new mods by EPIC3D (only shown, never installed from), to show the read me, changelog or license of a mod when you ask for it, and to read the newest game version
 from the file that the game itself uses. No telemetry, no account. The setup help for the live voice
 also asks the Kokoro server on your own computer whether it runs. Your antivirus may send
 files to its maker, depending on its settings.
