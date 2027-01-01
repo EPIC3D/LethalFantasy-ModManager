@@ -15,6 +15,8 @@
 - All buttons at the bottom fit at every window size, and the state on a small tile is no longer cut off.
 - BepInEx has its own logo, and the tile of a Mod Manager update shows the manager's own.
 
+[VirusTotal](https://www.virustotal.com/gui/file/bc827adda0e803b2a697499e3efe14f93e306353dc807046b35d4238140d46b5) of `LFModManager-0.2.0.zip`: no security vendor flagged it (2027-01-01).
+
 ## 0.1.1
 
 - **Settings** finds the new names of the settings files: `HandleWithCare.cfg`, `manabound.cfg`, `letitsnow.cfg`, `gamepad.cfg`, `virtualreality.cfg` and
