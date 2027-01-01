@@ -214,7 +214,7 @@ namespace LFModManager.Core
             set.Write(Scanner.PackagePath(mod) + ".sig", sig);
             RemoveOld(set, mod, installed, scanner.Kept(mod));
             var note = installed?.Disabled == true ? " The mod was turned off; it is on after this." : "";
-            return await Change(task, mod.Id, set, "The signature is valid: " + mod.Name + " " + Util.Show(pack.Version) + " by the maintainer, unchanged.\n" + virusText + "\n" + GameSupport.Text(pack.GameVersions, scan.GameVersion) + ".\n", "Install " + mod.Name,
+            return await Change(task, mod.Id, set, "The signature is valid: " + mod.Name + " " + Util.Show(pack.Version) + " by the maintainer, unchanged.\n" + virusText + "\n" + GameSupport.Text(Compatibility.Load(game).With(mod.Id, pack.Version, pack.GameVersions), scan.GameVersion, scan.OtherBuildOf) + ".\n", "Install " + mod.Name,
                 "Writes the mod files into the game folder and removes files of older versions. Your settings in BepInEx\\config are kept. A copy of the signed package is kept in ModManager\\packages to check the files later." + note, first, of).ConfigureAwait(false);
         }
 

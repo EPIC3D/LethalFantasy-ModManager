@@ -382,6 +382,12 @@ static class Tests
             True(Game.Search(new[] { parent }).Contains(g.Root, StringComparer.OrdinalIgnoreCase), "found"); True(Game.Search(new string[0]).Count == 0, "nothing given, nothing searched");
             True(Game.SearchPlaces().All(Directory.Exists), "existing places");
         });
+        Test("the manager knows whether it lies in its place", () =>
+        {
+            var g = NewGame(); var deep = Path.Combine(g.Root, "LFModManager-0.1.1", "ModManager"); Directory.CreateDirectory(deep);
+            True(Game.Around(deep) == g.Root && !Game.IsPlace(g.Root, deep) && !Game.IsPlace(g.Root, g.Root), "unzipped into its own folder: not in its place");
+            True(Game.IsPlace(g.Root, g.Data) && Game.IsPlace(g.Root, g.Data.ToUpperInvariant() + "\\"), "in its place");
+        });
         Test("game version and tested versions", () =>
         {
             void SetGame(Game x, string v)
@@ -395,6 +401,13 @@ static class Tests
             SetGame(g, "1.0.3"); var y = new Yes(); True(Install(g, "pad-0.2.0.zip", y) && y.Asked.Any(a => a.What.Contains("Tested with your game version (1.0.3)")), "said before writing");
             True(GameSupport.Tested(State(g).GameVersions, new Version(1, 0, 3)) == true, "tested"); SetGame(g, "1.0.4");
             var s = new Scanner(g, Key).Scan(); True(s.MayStart && GameSupport.Text(s.Of(Pad).GameVersions, s.GameVersion).Contains("you have 1.0.4"), "only a warning");
+            void Build(string id) => File.WriteAllText(g.Resolve("LethalFantasy_Data/boot.config"), "gc-max-time-slice=3\r\nbuild-guid=" + id + "\r\n");
+            SetGame(g, "1.0.3"); Build("dae512c4a0514e7197877b535b3d50cd"); True(GameSupport.Installed(g) == new Version(1, 0, 3), "released build");
+            Build(new string('a', 32)); s = new Scanner(g, Key).Scan(); var said = GameSupport.Text(s.Of(Pad).GameVersions, s.GameVersion, s.OtherBuildOf);
+            True(s.MayStart && s.GameVersion == null && s.OtherBuildOf == new Version(1, 0, 3) && said.Contains("not the released 1.0.3") && !said.Contains("✔"), "test version with an old number");
+            True(GameSupport.Untested(s.Of(Pad).GameVersions, s.GameVersion, s.OtherBuildOf) && GameSupport.Untested(GameSupport.Parse("1.0.3"), new Version(1, 0, 4), null), "marked at the mod");
+            True(!GameSupport.Untested(GameSupport.Parse("1.0.3"), new Version(1, 0, 3), null) && !GameSupport.Untested(GameSupport.Parse(""), new Version(1, 0, 3), null), "tested or nothing known: not marked");
+            SetGame(g, "1.0.4"); True(GameSupport.Installed(g, out var other) == new Version(1, 0, 4) && other == null, "new number: believed");
             var g2 = NewGame(); SetGame(g2, "1.0.3"); Install(g2, "pad-0.1.0.zip"); True(GameSupport.Tested(State(g2).GameVersions, new Version(1, 0, 3)) == null, "no list: not known");
             True(KnownReleases.BuiltIn.GameVersions("SimHubHaptics", "v1.2.0").Single() == new Version(1, 0, 2) && KnownReleases.BuiltIn.GameVersions("Manabound", "v0.2.1").Single() == new Version(1, 0, 3), "old releases");
         });
@@ -883,6 +896,58 @@ static class Tests
         {
             var g = NewGame(); var hub = new SimHub(g, g.Root, new Version(9, 13, 15, 0), Path.Combine(Temp, "local" + Guid.NewGuid().ToString("N"))) { Running = () => false }; Install(g, "haptics.zip"); T(g).RegisterSimHub(hub).Wait();
             File.WriteAllText(g.Resolve("ModManager/simhub-undo.json"), Util.ToJson(new Tasks.SimHubUndo { Before = @"\\\\evil\\share\\x.simdef", Written = hub.PackageSimdef })); True(T(g).SimHubUndoPoint(hub).Before == null && T(g).UndoSimHub(hub).Result && hub.Registered == null, "only removed");
+        });
+        Test("compatibility table of a mod", () =>
+        {
+            var t = Compatibility.Parse("# Compatibility\r\n\r\n| Mod version | Works with game | Notes |\r\n|---|---|---|\r\n| v0.2.0 | 1.0.3, 1.0.4 | ok |\r\n| 0.1.0 | 1.0.2 |  |\r\n| 0.3.0 | not yet | x |\r\n| 0.4 evil | 1.0.3 | |\r\n");
+            True(Compatibility.Parse("| 1.0 | \u0661.\u0660.\u0663 | |\n| 0.2.0 | 1.0.3 |\n| 0.2.0 | 1.0.4 | x") is var odd && odd.Count == 1 && odd[new Version(0, 2, 0, 0)].Count == 2, "other digits, two rows, no last bar");
+            True(t.Count == 2 && t[new Version(0, 2, 0, 0)].Count == 2 && Compatibility.Parse(null).Count == 0 && Compatibility.Parse("|||\n|").Count == 0, "only good rows");
+            var g = NewGame(); Install(g, "pad-0.2.0.zip"); True(!State(g).GameVersions.Contains(new Version(1, 0, 9)), "not in the package");
+            var w = new Web { Pages = { [Compatibility.Address(Pad)] = System.Text.Encoding.UTF8.GetBytes("| 0.2.0 | 1.0.9 | |\n| 9.0.0 | 1.0.8 | |") } };
+            Compatibility.Update(g, w).Wait(); var i = State(g); True(i.GameVersions.Contains(new Version(1, 0, 9)) && i.GameVersions.Count > 1 && i.Trust == Trust.Signed, "added to the signed list");
+            Compatibility.Update(g, new Web()).Wait(); True(State(g).GameVersions.Contains(new Version(1, 0, 9)), "no answer: the older one stays");
+            True(Compatibility.Load(g).Of(Pad.Id, new Version(9, 0, 0, 0)).Single() == new Version(1, 0, 8), "a release that is not downloaded yet");
+            List<Version> G(string v) => GameSupport.Parse(v); var mine = new Version(1, 0, 3);
+            True(GameSupport.Held(G("1.0.3"), G("1.0.4"), mine) && !GameSupport.Held(G("1.0.3"), G("1.0.3, 1.0.4"), mine) && !GameSupport.Held(G("1.0.3"), G(""), mine) && !GameSupport.Held(G("1.0.2"), G("1.0.4"), mine), "held back only if the installed one fits better");
+            var menu = Catalog.Mods.First(m => m.Id == "ModMenu"); var inside = Compatibility.Address(menu); True(inside.Contains(Catalog.ManagerRepo + "/"), "built in: the manager's own table");
+            Compatibility.Update(g, new Web { Pages = { [inside] = System.Text.Encoding.UTF8.GetBytes("| Mod Menu 0.3.1 | 1.0.7 | |\n| Save Guard 0.1.0 | 1.0.8 | |\n| 0.3.1 | 1.0.9 | |") } }).Wait(); var c = Compatibility.Load(g);
+            bool Has(string id, Version v, int game) => c.Of(id, v).Contains(new Version(1, 0, game)); Version menuV = new Version(0, 3, 1, 0), guardV = new Version(0, 1, 0, 0);
+            True(Has("ModMenu", menuV, 7) && !Has("ModMenu", menuV, 9) && Has("SaveGuard", guardV, 8) && !Has("SaveGuard", guardV, 7) && Has(Pad.Id, new Version(0, 2, 0, 0), 9), "each finds its own rows");
+            File.WriteAllText(g.Resolve("ModManager/compatibility.json"), "{x"); True(State(g).Trust == Trust.Signed, "damaged file");
+            True(Compatibility.Allowed(Compatibility.Address(Pad)) && !Compatibility.Allowed("https://raw.githubusercontent.com/x/y/HEAD/COMPATIBILITY.md"), "addresses");
+        });
+        Test("notes of the table, and the problem report", () =>
+        {
+            var g = NewGame(); Install(g, "pad-0.2.0.zip");
+            Compatibility.Update(g, new Web { Pages = { [Compatibility.Address(Pad)] = System.Text.Encoding.UTF8.GetBytes("| 0.2.0 | 1.0.3 | One part\tis off. |\n| 0.1.0 | 1.0.3 | |\n| 0.3.0 | | Works with none |") } }).Wait(); var c = Compatibility.Load(g);
+            True(c.Note(Pad.Id, new Version(0, 2, 0, 0)) == "One partis off." && c.Note(Pad.Id, new Version(0, 1, 0, 0)) == null && c.Note(Pad.Id, new Version(0, 3, 0, 0)) == "Works with none" && c.Note("x", new Version(1, 0)) == null, "note");
+            var i = State(g); var log = "[Message:   BepInEx] Preloader started\n[Info   :   BepInEx] Loading [" + i.LogName + " 0.2.0]\n[Message:   BepInEx] Chainloader startup complete\n[Error  :" + i.LogName + "] no file " + g.Root + "\\x and C:\\Users\\Somebody Else\\y\n";
+            var t = ProblemReport.Text(new Scanner(g, Key).Scan(), LastRun.Parse(new StringReader(log), DateTime.Now.AddDays(1)), g);
+            True(t.Contains(i.Name + " 0.2.0: 1 problem") && t.Contains("no file <game>\\x") && !t.Contains(g.Root) && !t.Contains("Somebody"), t);
+            True(!System.Text.RegularExpressions.Regex.IsMatch(t, @"(?<!\w)" + System.Text.RegularExpressions.Regex.Escape(Environment.UserName) + @"(?!\w)", System.Text.RegularExpressions.RegexOptions.IgnoreCase), "no user name");
+            True(ProblemReport.Text(new Scanner(g, Key).Scan(), null, g).Contains("no log"), "never run");
+            string V(string x) => ProblemReport.Private(x, @"D:\Games\My Folder\LF", "johns");
+            foreach (var x in new[] { @"D:\\Games\\My Folder\\LF\\a.dll", "file:///D:/Games/My%20Folder/LF/a.dll", @"d:/games\my folder/LF/a.dll" }) True(V(x).StartsWith("<game>") && V(x).EndsWith("a.dll") && !V(x).ToLowerInvariant().Contains("folder"), V(x));
+            foreach (var x in new[] { @"no E:\Anna private\voices\a.wav", @"C:\Users\johns\OneDrive - Anna Kft\x", @"C:\\Users\\Anna\\x", @"D:\GAMES\ANNA~1\LF\a.dll", @"\\ANNA-PC\share\x", @"D:\Anna Smith_backup\x.txt is gone", @"C:\Users\johnson Anna\x", @"D:\Anna Kovacs stu", @"D:\Games\My Folder\LF2 Anna\x" }) True(!V(x).Contains("Anna") && !V(x).Contains("ANNA") && V(x).Contains("<path>"), x + " -> " + V(x));
+            True(V("server http://127.0.0.1:5123 [a] B: c") == "server http://127.0.0.1:5123 [a] B: c" && V("open 'E:\\x y\\a.wav' failed") == "open '<path>\\a.wav' failed" && V("by johns.") == "by <user>.", "the rest stays");
+            True(ProblemReport.Text(new ScanResult { Problem = "a link" }, null, g) is var bad && bad.Contains("could not be checked: a link") && !bad.Contains("not installed"), "failed scan");
+            var half = ProblemReport.Text(new Scanner(g, Key).Scan(), LastRun.Parse(new StringReader(log.Substring(0, log.IndexOf("[Message:   BepInEx] Chain"))), DateTime.Now.AddDays(1)), g); True(half.Contains("began to load"), half);
+        });
+        Test("what the last run says about one mod", () =>
+        {
+            var g = NewGame(); Install(g, "pad-0.2.0.zip"); var i = State(g); True(i.LogName != null, "name in the log");
+            LastRun P(string inside, string after = "", string version = "0.2.0", int days = 1) => LastRun.Parse(new StringReader("[Message:   BepInEx] Preloader started\n[Info   :   BepInEx] Loading [" + i.LogName + " " + version + "]\n" + inside
+                + "[Info   :   BepInEx] Loading [Other Mod 1.0.0]\n[Message:   BepInEx] Chainloader startup complete\n" + after), DateTime.Now.AddDays(days));
+            const string miss = "[Warning:  HarmonyX] AccessTools.DeclaredMethod: Could not find method for type A and name B and parameters \n";
+            True(P("").ProblemsOf(i, g).Count == 0, "ran fine"); True(P("", "", "0.1.0").ProblemsOf(i, g) == null && P("", "", "0.2.0", -1).ProblemsOf(i, g) == null, "another version, or before it was installed: not known");
+            True(P(miss).ProblemsOf(i, g).Count == 1 && P(miss).Problems.Count == 1, "a missing target belongs to the mod being loaded"); True(P("", miss).Problems.Count == 0, "later it belongs to nobody");
+            foreach (var x in new[] { "[Error  :  HarmonyX] Failed to patch void A::B(): x\n", "[Warning:  HarmonyX] AccessTools.DeclaredProperty: Could not find property for type A and name B\n" }) True(P(x).ProblemsOf(i, g).Count == 1 && P("", x).ProblemsOf(i, g).Count == 0, x);
+            True(P("[Warning:  HarmonyX] AccessTools.Method: Could not find method for type A and name B\n").ProblemsOf(i, g).Count == 0, "mods also look for optional things");
+            LastRun At(DateTime t, string f) => LastRun.Parse(new StringReader("[Message:   BepInEx] BepInEx 5.4.23.5 - LethalFantasy (" + t.ToString(f, System.Globalization.CultureInfo.InvariantCulture) + ")\n[Message:   BepInEx] Preloader started\n[Info   :   BepInEx] Loading [" + i.LogName + " 0.2.0]\n[Message:   BepInEx] Chainloader startup complete\n"), DateTime.Now.AddDays(1));
+            var exe = File.GetLastWriteTime(g.Resolve(Game.Exe)); foreach (var f in new[] { "yyyy. MM. dd. H:mm:ss", "M/d/yyyy h:mm:ss tt", "dd.MM.yyyy HH:mm:ss" }) True(At(exe, f).ProblemsOf(i, g)?.Count == 0 && At(exe.AddSeconds(-7), f).ProblemsOf(i, g) == null, "the exe of that run: " + f);
+            var field = "[Warning:" + i.LogName + "] [x] System.MissingFieldException: Field not found: Y\n"; True(P("", field + field).ProblemsOf(i, g).Count == 1, "a warning about a missing field, once");
+            True(P("", "[Warning:" + i.LogName + "] only a hint\n[Error  :Other Mod] broken\n").ProblemsOf(i, g).Count == 0, "other warnings and other mods do not count");
+            True(!LastRun.Text(P(miss), null).Contains("No errors") && LastRun.Text(P(miss), null).Contains("Not everything worked: " + i.LogName), LastRun.Text(P(miss), null));
         });
         Test("does BepInEx start: doorstop settings and the log of the last run", () =>
         {

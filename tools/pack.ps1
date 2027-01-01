@@ -21,7 +21,7 @@ if (Test-Path $zip) { throw "$zip exists already: raise the version in LFModMana
 Add-Type -AssemblyName System.IO.Compression, System.IO.Compression.FileSystem
 $z = [IO.Compression.ZipFile]::Open($zip, 'Create')
 try {
-    foreach ($f in @(@($exe, 'LFModManager.exe'), @("$root\README.md", 'README.md'), @("$root\LICENSE", 'LICENSE'))) {
+    foreach ($f in @(@($exe, 'LFModManager.exe'), @("$root\README.md", 'README.md'), @("$root\LICENSE", 'LICENSE'), @("$root\licenses\BepInEx-LICENSE.txt", 'BepInEx-LICENSE.txt'))) {
         [void][IO.Compression.ZipFileExtensions]::CreateEntryFromFile($z, $f[0], 'ModManager/' + $f[1])
     }
 } finally { $z.Dispose() }

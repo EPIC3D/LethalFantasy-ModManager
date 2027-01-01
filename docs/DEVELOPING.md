@@ -15,6 +15,9 @@ With `LFMM_PART=2/4` in the environment it runs every fourth test; four at once 
 1. Build the zip as before: files under `BepInEx/plugins/...`, higher version in `[BepInPlugin]`.
    Put `game-versions.txt` beside the dll: the game versions you tested, for example `1.0.2, 1.0.3`. The manager compares it with
    the installed game and warns; it never blocks because of it.
+   Add a row to `COMPATIBILITY.md` in the repository of the mod too: `| mod version | game versions | notes |`, plain numbers with commas. When an
+   older release proves to work with a newer game, add that version to its row; no new release is needed.
+   When a new game version is released, add its `build-guid` (from `LethalFantasy_Data/boot.config`) to `Builds` in `GameSupport.cs`.
 2. Sign the exact file you upload (needs Python with `cryptography`):
    `python tools/sign_releases.py <private-key-file> <mod.zip> [more.zip ...]`
    It scans the zip with Windows Defender, lists its files, refuses a key that does not match the manager, and adds

@@ -14,6 +14,8 @@ namespace LFModManager.Core
         public string Name;
         /// <summary>The BepInEx ID of a mod that is not ours; null = the file is no BepInEx plugin (a library, a patcher).</summary>
         public string Guid;
+        /// <summary>The name the mod has in the log of BepInEx.</summary>
+        public string LogName;
         public Version Version;
         public Trust Trust;
         public string Problem;
@@ -49,6 +51,8 @@ namespace LFModManager.Core
     public class ScanResult
     {
         public Version GameVersion;
+        /// <summary>Set when the game has the number of this release but is another build, such as a test version; GameVersion is null then.</summary>
+        public Version OtherBuildOf;
         /// <summary>Why the folder could not be checked at all, or null.</summary>
         public string Problem;
         public Version BepInEx;
@@ -108,7 +112,7 @@ namespace LFModManager.Core
 
         public ScanResult Scan()
         {
-            var result = new ScanResult { GameVersion = GameSupport.Installed(game) };
+            var result = new ScanResult { GameVersion = GameSupport.Installed(game, out var otherBuildOf), OtherBuildOf = otherBuildOf };
             var core = game.Resolve("BepInEx/core/BepInEx.dll");
             var ini = game.Resolve("doorstop_config.ini");
             // the loader alone counts too if it is set to start something else than BepInEx
@@ -129,6 +133,7 @@ namespace LFModManager.Core
                     return new { Hash = Hash(data), Plugins = data == null ? new List<PluginId>() : Package.Plugins(data) };
                 }, StringComparer.OrdinalIgnoreCase);
             var claimed = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            var tested = Compatibility.Load(game);
             var plugins = dlls.ToDictionary(d => d.Key, d => d.Value.Plugins, StringComparer.OrdinalIgnoreCase);
 
             foreach (var mod in Catalog.Mods)
@@ -140,10 +145,11 @@ namespace LFModManager.Core
                 var folders = own.Select(TopFolder).Where(f => f != null).ToList();
                 var item = new InstalledMod { Mod = mod, Name = mod.Name };
                 // the copy that BepInEx loads decides, not one that is turned off beside it
-                var main = own.OrderBy(IsOff).SelectMany(o => plugins[o].Where(x => mod.Owns(x.Guid)).Select(x => new { x.Guid, x.Version, Off = IsOff(o) })).ToList();
+                var main = own.OrderBy(IsOff).SelectMany(o => plugins[o].Where(x => mod.Owns(x.Guid)).Select(x => new { x.Guid, x.Name, x.Version, Off = IsOff(o) })).ToList();
                 var best = main.Where(x => x.Guid == mod.Guids[0]).OrderBy(x => x.Off).ThenByDescending(x => x.Version).FirstOrDefault();
                 item.MainId = best != null;
                 item.Version = (best ?? main.FirstOrDefault())?.Version;
+                item.LogName = (best ?? main.FirstOrDefault())?.Name;
                 // some players put several mods into one folder: there, only files known by name belong to this mod
                 bool Shared(string folder) => plugins.Any(p => TopFolder(p.Key) == folder && p.Value.Any(x => !mod.Owns(x.Guid)));
                 var shared = folders.Where(Shared).ToList();
@@ -162,6 +168,7 @@ namespace LFModManager.Core
                 var loaded = item.Files.Keys.Where(IsDll).Concat(own).ToList();
                 item.Disabled = loaded.Count > 0 && loaded.All(IsOff); // a patcher that is still on counts too
                 if (item.Proven) item.GameVersions = mod.BuiltInPath != null ? item.Trust == Trust.Signed ? GameSupport.Parse(mod.BuiltInGame) : known.GameVersions(mod.AlsoIn, item.Release) : item.ByHand && item.Release == null ? ListedGameVersions(item) : item.Trust == Trust.Signed && !item.ByHand ? pack.GameVersions : known.GameVersions(mod.Id, item.Release);
+                if (item.Proven) item.GameVersions = tested.With(mod.Id, item.Version, item.GameVersions);
                 result.Installed.Add(item);
             }
             foreach (var d in dlls.Where(d => !claimed.Contains(d.Key)))

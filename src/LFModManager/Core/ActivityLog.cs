@@ -63,11 +63,11 @@ namespace LFModManager.Core
              .Append("code{font:12px Consolas,monospace;overflow-wrap:anywhere}.ok{color:#06704f}.warn{color:#a34400;font-weight:600}</style>")
              .Append("<h1>LethalFantasy – installation report</h1><p>Game folder: <code>").Append(H(game.Root)).Append("</code><br>Written: ")
              .Append(DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss")).Append("</p><p>The Mod Manager writes only inside this game folder. Only exception, if you accepted it: one line of text that registers the game in SimHub. It changes no Windows settings and no registry entries.</p>")
-             .Append("<h2>Installed now</h2><p>Game version: ").Append(H(GameSupport.Show(now.GameVersion))).Append("<br>BepInEx: ").Append(H(now.BepInExText)).Append("</p><table><tr><th>Mod<th>Version<th>Signature<th>Files (SHA-256)</tr>");
+             .Append("<h2>Installed now</h2><p>Game version: ").Append(H(GameSupport.Show(now.GameVersion, now.OtherBuildOf))).Append("<br>BepInEx: ").Append(H(now.BepInExText)).Append("</p><table><tr><th>Mod<th>Version<th>Signature<th>Files (SHA-256)</tr>");
             foreach (var m in now.Installed)
             {
                 b.Append("<tr><td>").Append(H(m.Name)).Append("<td>").Append(H(Util.Show(m.Version))).Append("<td class=\"").Append(m.Proven ? "ok" : "warn")
-                 .Append("\">").Append(H(m.TrustText)).Append(m.Mod == null ? "" : "<br>" + H(GameSupport.Text(m.GameVersions, now.GameVersion))).Append(m.Guid == null ? "" : "<br>ID: " + H(m.Guid)).Append("<td>");
+                 .Append("\">").Append(H(m.TrustText)).Append(m.Mod == null ? "" : "<br>" + H(GameSupport.Text(m.GameVersions, now.GameVersion, now.OtherBuildOf))).Append(m.Guid == null ? "" : "<br>ID: " + H(m.Guid)).Append("<td>");
                 foreach (var f in m.Files) b.Append("<code>").Append(H(f.Key)).Append("<br>&nbsp;&nbsp;").Append(f.Value).Append("</code><br>");
             }
             b.Append("</table><h2>Everything the Mod Manager did</h2><p>Newest first. Declined steps are listed too.</p><table><tr><th>Time<th>Task<th>Step<th>Result<th>What</tr>");

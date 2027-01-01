@@ -45,14 +45,15 @@ namespace LFModManager
                         catch (Exception) { MessageBox.Show(e.Exception.Message, "LethalFantasy Mod Manager", MessageBoxButton.OK, MessageBoxImage.Warning); } // if even our own window fails
                     };
                     var root = Game.Around(Path.GetDirectoryName(ExePath));
+                    var placed = root != null && Game.IsPlace(root, Path.GetDirectoryName(ExePath));
                     // nothing is searched, checked or written before the terms are accepted
                     if (root == null || Settings.Load(new Game(root)).AcceptedTerms != Terms.Version)
                     {
                         if (new TermsWindow(false).ShowDialog() != true) return;
-                        if (root != null) Settings.AcceptTerms(new Game(root));
+                        if (placed) Settings.AcceptTerms(new Game(root));
                     }
                     Window first;
-                    if (root != null) first = new MainWindow(new Game(root)); else first = new SetupWindow();
+                    if (placed) first = new MainWindow(new Game(root)); else first = new SetupWindow(root);
                     app.MainWindow = first;
                     app.ShutdownMode = ShutdownMode.OnMainWindowClose;
                     app.Run(first);

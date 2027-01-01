@@ -15,7 +15,7 @@ namespace LFModManager.Core
     {
         /// <summary>A mod package may hold one such file, for example "1.0.2, 1.0.3". The signature of the package covers it.</summary>
         public const string FileName = "game-versions.txt";
-        static readonly Regex Plain = new Regex(@"^\d{1,4}\.\d{1,4}(\.\d{1,4})?$");
+        static readonly Regex Plain = new Regex(@"^[0-9]{1,4}\.[0-9]{1,4}(\.[0-9]{1,4})?\z");
         static readonly Regex Like = new Regex(@"^v?\d{1,4}\.\d{1,4}[A-Za-z0-9._ \-]*$");
 
         /// <summary>Versions from such a text; empty if anything in it is not a version.</summary>
@@ -34,10 +34,46 @@ namespace LFModManager.Core
         static Version Same(Version v) => new Version(v.Major, v.Minor, Math.Max(0, v.Build));
 
         /// <summary>
+        /// Unity gives every build its own id. A test version can still carry the number of the last release, so for these numbers the id must fit too.
+        /// A number that is not listed here is believed as it is.
+        /// </summary>
+        static readonly Dictionary<Version, string[]> Builds = new Dictionary<Version, string[]>
+        {
+            [new Version(1, 0, 2)] = new[] { "fd7f51febc254ba98f51d58a57a1fa58" },
+            [new Version(1, 0, 3)] = new[] { "dae512c4a0514e7197877b535b3d50cd" },
+        };
+
+        /// <summary>The version of the game, or null. If its number belongs to a known release but the build is another one, that number is in <paramref name="otherBuildOf"/>.</summary>
+        public static Version Installed(Game game, out Version otherBuildOf)
+        {
+            otherBuildOf = null;
+            var number = Number(game);
+            if (number == null || !Builds.TryGetValue(number, out var known)) return number;
+            var id = BuildId(game);
+            if (id == null || known.Contains(id, StringComparer.OrdinalIgnoreCase)) return number;
+            otherBuildOf = number;
+            return null;
+        }
+
+        public static Version Installed(Game game) => Installed(game, out _);
+
+        static string BuildId(Game game)
+        {
+            try
+            {
+                var path = game.Resolve("LethalFantasy_Data/boot.config");
+                if (!File.Exists(path) || new FileInfo(path).Length > 65536) return null;
+                var m = Regex.Match(File.ReadAllText(path), @"^build-guid=([0-9a-fA-F]{32})\s*$", RegexOptions.Multiline);
+                return m.Success ? m.Groups[1].Value : null;
+            }
+            catch (Exception ex) when (ex is IOException || ex is UnauthorizedAccessException || ex is ManagerException) { return null; }
+        }
+
+        /// <summary>
         /// The version from the player settings of the game (read only), or null. Unity stores texts as length + characters;
         /// the version of the game is the last plain version among the settings at the start of the file.
         /// </summary>
-        public static Version Installed(Game game)
+        static Version Number(Game game)
         {
             try
             {
@@ -73,16 +109,24 @@ namespace LFModManager.Core
             catch (Exception) { return null; } // not important enough to stop the search for updates
         }
 
+        public static string Show(Version v, Version otherBuildOf) => v == null && otherBuildOf != null ? "unknown build (calls itself " + Show(otherBuildOf) + ")" : Show(v);
         public static string Show(Version v) => v == null ? "unknown" : v.ToString(3);
 
         /// <summary>True = tested, false = not tested with this version, null = not known.</summary>
         public static bool? Tested(List<Version> with, Version game) => game == null || with == null || with.Count == 0 ? (bool?)null : with.Contains(Same(game));
 
-        public static string Text(List<Version> with, Version game)
+        /// <summary>Worth a warning at the mod itself: made for other versions, or the game is a build nobody knows. Without a list of versions nothing is said.</summary>
+        public static bool Untested(List<Version> with, Version game, Version otherBuildOf) => otherBuildOf != null || Tested(with, game) == false;
+
+        /// <summary>The newer release is for another version of the game, while the installed one fits: not offered as an update, only on request.</summary>
+        public static bool Held(List<Version> installed, List<Version> newer, Version game) => Tested(installed, game) == true && Tested(newer, game) == false;
+
+        public static string Text(List<Version> with, Version game, Version otherBuildOf = null)
         {
             var tested = Tested(with, game);
             return tested == true ? "✔ Tested with your game version (" + Show(game) + ")"
                 : tested == false ? "⚠ Tested with game version " + string.Join(", ", with.Select(Show)) + ", you have " + Show(game) + ": it may not work"
+                : game == null && otherBuildOf != null ? "⚠ Not known whether it works with your game: it calls itself " + Show(otherBuildOf) + ", but is not the released " + Show(otherBuildOf)
                 : game == null ? "Your game version could not be read" : "Not known whether it was tested with your game version (" + Show(game) + ")";
         }
     }

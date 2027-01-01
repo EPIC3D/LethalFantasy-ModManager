@@ -37,6 +37,7 @@ with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmp:
     files["SaveGuard"] = own
     files["ModMenu"] = Path(tmp) / "modmenu.svg"
     files["ModMenu"].write_text(MOD_MENU, encoding="utf-8")
+    files["Manager"] = ROOT / "docs/images/modmanager_icon_160.svg"
     cells = ""
     for name, f in files.items():
         if not f.is_file(): raise SystemExit(f"missing: {f}")

@@ -89,6 +89,10 @@ namespace LFModManager.Core
             return null;
         }
 
+        /// <summary>Is this the folder ModManager directly in the game folder? The program can also lie deeper, when the download was unzipped into a folder of its own there.</summary>
+        public static bool IsPlace(string root, string exeFolder) =>
+            string.Equals(Path.GetFullPath(exeFolder).TrimEnd('\\', '/'), Path.Combine(Path.GetFullPath(root), DataName), StringComparison.OrdinalIgnoreCase);
+
         /// <summary>The usual places that exist here. Shown to the user before <see cref="Search"/> looks into them.</summary>
         public static List<string> SearchPlaces()
         {

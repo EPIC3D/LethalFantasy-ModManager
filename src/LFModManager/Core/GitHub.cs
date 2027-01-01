@@ -41,7 +41,7 @@ namespace LFModManager.Core
             var uri = new Uri(url);
             for (int hop = 0; hop < 5; hop++)
             {
-                if (uri.Scheme != "https" || !Hosts.Contains(uri.Host) && uri.AbsoluteUri != GameSupport.LatestUrl && uri.AbsoluteUri != NewMod.ListUrl && !ModDocs.Allowed(uri.AbsoluteUri)) throw new ManagerException("Download from an unexpected address refused: " + uri.Host);
+                if (uri.Scheme != "https" || !Hosts.Contains(uri.Host) && uri.AbsoluteUri != GameSupport.LatestUrl && uri.AbsoluteUri != NewMod.ListUrl && !ModDocs.Allowed(uri.AbsoluteUri) && !Compatibility.Allowed(uri.AbsoluteUri)) throw new ManagerException("Download from an unexpected address refused: " + uri.Host);
                 var req = new HttpRequestMessage(HttpMethod.Get, uri);
                 req.Headers.UserAgent.ParseAdd("LFModManager");
                 HttpResponseMessage res;

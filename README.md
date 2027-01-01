@@ -186,6 +186,9 @@ This is an unofficial tool, not made or endorsed by the author of the game.
 
 [zlib](LICENSE)
 
+The BepInEx logo in the program comes unchanged from the [BepInEx project](https://github.com/BepInEx/BepInEx/tree/master/assets/logos) and is under its license,
+LGPL-2.1 (`BepInEx-LICENSE.txt` in the download, [`licenses`](licenses/BepInEx-LICENSE.txt) here). The Mod Manager is not made or endorsed by the BepInEx project.
+
 ## Support
 
 If you enjoy the game, please support its author, LadyAlice, first:

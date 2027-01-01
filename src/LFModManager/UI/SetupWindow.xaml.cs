@@ -9,14 +9,20 @@ using Microsoft.Win32;
 
 namespace LFModManager.UI
 {
-    /// <summary>First start outside a game folder: find or choose it, then place the manager there.</summary>
+    /// <summary>First start outside the folder ModManager of a game: find or choose it, then place the manager there.</summary>
     public partial class SetupWindow : Window
     {
-        public SetupWindow()
+        /// <param name="around">The game folder this program was unzipped into, or null.</param>
+        public SetupWindow(string around = null)
         {
             InitializeComponent(); DarkTitle.Use(this);
             Places.Text = "“Search these places” looks for LethalFantasy.exe here, two folders deep." + Environment.NewLine
                 + "It only reads folder names. Nothing is changed, kept or sent." + Environment.NewLine + Environment.NewLine + string.Join(Environment.NewLine, places);
+            if (around == null) return;
+            Found.Items.Add(around);
+            ShowFound();
+            Found.SelectedItem = around;
+            Status.Text = "This program lies in this game folder, but not in its place yet. Press Continue.";
         }
 
         readonly List<string> places = Game.SearchPlaces();

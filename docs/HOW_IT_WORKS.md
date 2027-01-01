@@ -55,13 +55,20 @@ even if you hid them in the window. This applies to the button only: the manager
 *Clean run* starts the game once with `--doorstop-enabled false`, an option of the loader of BepInEx. No mod is loaded and no mod file
 is changed. Only a changed BepInEx or a folder that cannot be checked blocks it.
 
-A mod that was not tested with your game version is only marked, never blocked.
+A mod that was not tested with your game version is only marked, never blocked. The version is the number in the game's own settings; for
+releases the manager knows, the build id in `LethalFantasy_Data/boot.config` must fit too, otherwise the build is shown as unknown.
+
+The tested versions come from the signed `game-versions.txt` in the package and from `COMPATIBILITY.md` in the repository of the mod, read by *Check for
+updates* and kept in `ModManager/compatibility.json`. That table is not signed: it is only shown, and nothing is allowed or blocked because of it.
+
+For each mod the manager also looks into `BepInEx/LogOutput.log`: parts of the game that the mod did not find, and its errors. It counts only if
+that run is newer than the mod and the game. A log without problems does not prove that everything works.
 
 ## 3. What it reads and writes
 
 ```mermaid
 flowchart LR
-    github["GitHub: releases, signatures, newest game version, list of new mods, read me, changelog and license texts"] -- "read" --> manager["Mod Manager"]
+    github["GitHub: releases, signatures, newest game version, list of new mods, tested versions, read me, changelog and license texts"] -- "read" --> manager["Mod Manager"]
     manager -- "each file checked" --> antivirus["Your antivirus"]
     manager -- "writes, after you accept" --> folder
     subgraph folder["LethalFantasy folder"]

@@ -66,10 +66,15 @@ namespace LFModManager.UI
         }
 
         bool ManagerUpdate => managerRelease != null && managerRelease.HasSignature && managerRelease.Version > Program.Version;
+        Compatibility tested = new Compatibility();
+        bool Held(ModInfo m) => scan.Of(m) is InstalledMod i && releases.TryGetValue(m.Id, out var r) && r?.Version != null && i.Version != null && r.Version > i.Version
+            && GameSupport.Held(i.GameVersions, tested.Of(m.Id, r.Version), scan.GameVersion);
         bool HasSignedUpdate(ModInfo m)
         {
             var i = scan.Of(m);
-            return i != null && !i.Disabled && releases.TryGetValue(m.Id, out var r) && r != null && r.HasSignature && r.Version != null && (i.Version == null || r.Version > i.Version);
+            return i != null && !i.Disabled && !Held(m) && releases.TryGetValue(m.Id, out var r) && r != null && r.HasSignature && r.Version != null && (i.Version == null || r.Version > i.Version)
+                // what you have fits, and nothing says the new one does too: not by itself, the button is there
+                && !(GameSupport.Tested(i.GameVersions, scan.GameVersion) == true && GameSupport.Tested(tested.Of(m.Id, r.Version), scan.GameVersion) != true);
         }
 
         async Task Refresh()
@@ -86,6 +91,7 @@ namespace LFModManager.UI
                     try { new ActivityLog(game).WriteReport(s); }
                     catch (Exception ex) { reportProblem = "The installation report could not be written: " + ex.Message; }
                     lastRun = LastRun.Read(game);
+                    tested = Compatibility.Load(game);
                     logOff = LastRun.LogOff(game);
                     var t = new Tasks(game, checker, web, null);
                     undoProblems = new[] { "BepInEx" }.Concat(Catalog.Mods.Select(m => m.Id)).ToDictionary(x => x, t.UndoProblem);
@@ -106,6 +112,7 @@ namespace LFModManager.UI
 
         async Task Check()
         {
+            if (!CheckButton.IsEnabled) return; // one is running
             var focused = CheckButton.IsKeyboardFocused;
             CheckButton.IsEnabled = false;
             CheckButton.Content = "Checking…";
@@ -118,16 +125,18 @@ namespace LFModManager.UI
             }
             var game_ = GameSupport.Latest(web);
             var news = NewMod.Latest(web);
+            var tables = Compatibility.Update(game, web);
             await Task.WhenAll(Catalog.Mods.Where(m => m.BuiltInPath == null).Select(m => Ask(m.Name, m.Repo, r => releases[m.Id] = r)).Concat(new[] { Ask("Mod Manager", Catalog.ManagerRepo, r => managerRelease = r) }));
             latestGame = await game_ ?? latestGame;
             newMods = await news ?? newMods;
+            await tables;
             var asked = Catalog.Mods.Count(m => m.BuiltInPath == null) + 1;
             if (problems.Count > 0) // the same reason once, with the names it is about
                 checkProblem = string.Join("\n", problems.GroupBy(p => p.Substring(p.IndexOf(": ") + 2)).Select(g => (g.Count() == asked ? "" : string.Join(", ", g.Select(p => p.Substring(0, p.IndexOf(": ")))) + ": ") + g.Key));
             checkedAt = problems.Count == asked ? (DateTime?)null : DateTime.Now; // all of them and the manager failed
             CheckButton.Content = "Check for updates";
             CheckButton.IsEnabled = true;
-            if (scan != null) Draw();
+            await Refresh(); // the tables of tested versions may be new
             if (focused && IsActive && !(System.Windows.Input.Keyboard.FocusedElement is Button)) CheckButton.Focus();
         }
 
@@ -251,13 +260,14 @@ namespace LFModManager.UI
             if (unknown.Count > 0) Note("⚠Origin not proven|" + Names(unknown) + ".", Exactly(unknown));
             if (old.Count > 0) Note("ⓘOfficial, not signed yet|" + Names(old) + ". Nothing to do.", Exactly(old));
             if (bad.Count > 0 || old.Count > 0) { }
-            else if (scan.Installed.Count > 0) lines.Add("✔All fine|All installed mods are signed and unchanged.");
+            else if (scan.Installed.Count > 0) lines.Add("✔Files checked|All installed mods are signed and unchanged.");
             else if (scan.BepInExPresent) lines.Add("ⓘNo mods yet|Choose one below and press “Install”.");
             if (checkProblem != null) lines.AddRange(checkProblem.Split('\n').Select(l => "⚠Updates not checked|" + l));
             newUpdates = 0;
             if (checkedAt != null)
             {
-                var newer = scan.Installed.Where(i => i.Mod != null && releases.TryGetValue(i.Mod.Id, out var r) && r?.Version != null && (i.Version == null || r.Version > i.Version))
+                var held = scan.Installed.Where(i => i.Mod != null && Held(i.Mod)).ToList();
+                var newer = scan.Installed.Where(i => i.Mod != null && !held.Contains(i) && releases.TryGetValue(i.Mod.Id, out var r) && r?.Version != null && (i.Version == null || r.Version > i.Version))
                     .Select(i => (Name: i.Name, Release: releases[i.Mod.Id])).ToList();
                 if (managerRelease != null && managerRelease.Version > Program.Version) newer.Insert(0, ("Mod Manager", managerRelease));
                 newUpdates = newer.Count;
@@ -265,7 +275,8 @@ namespace LFModManager.UI
                 void Checked(string line) { var l = line + " Checked at " + checkedAt.Value.ToString("HH:mm") + "."; lines.Add(l); notes[l] = line; } // a new time alone does not bring a hidden one back
                 if (List(true) != "") Checked("⬆Updates available|" + List(true) + ". Choose it below and press “Update”.");
                 if (List(false) != "") Checked("⬆Newer, but not signed yet|" + List(false) + ". Cannot be installed until it is signed.");
-                if (newer.Count == 0) Checked(checkProblem == null ? "✔No updates|Nothing newer on GitHub for what you have installed." : "ⓘNo updates found|But not everything could be checked.");
+                if (held.Count > 0) Checked("ⓘNewer, but for another game version|" + Names(held) + ". What you have fits your game " + GameSupport.Show(scan.GameVersion) + ".");
+                if (newer.Count == 0 && held.Count == 0) Checked(checkProblem == null ? "✔No updates|Nothing newer on GitHub for what you have installed." : "ⓘNo updates found|But not everything could be checked.");
             }
             if (newMods.Count > 0) Note("ⓘNew from EPIC3D|" + string.Join(", ", newMods.Take(5).Select(n => n.Name)) + (newMods.Count > 5 ? " and " + (newMods.Count - 5) + " more" : "") + ". Choose it below to see its page.");
             var waiting = Catalog.Mods.Where(m => scan.Of(m) == null && releases.TryGetValue(m.Id, out var r) && r != null && !r.HasSignature).Select(m => m.Name).ToList();
@@ -277,9 +288,13 @@ namespace LFModManager.UI
                 lines.Add("ⓘNew game version|" + GameSupport.Show(latestGame) + " (you have " + GameSupport.Show(scan.GameVersion) + ")."
                     + (notYet.Count == 0 ? "" : " Not known to be tested with it: " + string.Join(", ", notYet.Select(i => i.Name)) + "."));
             }
+            var failing = scan.Installed.Where(i => i.Mod != null && !i.Disabled && lastRun?.ProblemsOf(i, game)?.Count > 0).ToList();
+            if (failing.Count > 0) Note("ⓘErrors last run|" + Names(failing) + ". Choose the mod for details.", Exactly(failing));
             var untested = scan.Installed.Where(i => i.Mod != null && !i.Disabled && GameSupport.Tested(i.GameVersions, scan.GameVersion) == false).ToList();
             if (untested.Count > 0) Note("⚠Not tested with game " + GameSupport.Show(scan.GameVersion) + "|" + Names(untested) + ".", Exactly(untested));
-            PathText.Text = "LethalFantasy " + GameSupport.Show(scan.GameVersion) + "   ·   manager " + Util.Show(Program.Version) + "   ·   " + game.Root;
+            var onOther = scan.OtherBuildOf == null ? new List<InstalledMod>() : scan.Installed.Where(i => i.Mod != null && !i.Disabled).ToList();
+            if (onOther.Count > 0) Note("⚠Unknown build of the game|It calls itself " + GameSupport.Show(scan.OtherBuildOf) + ", but is not the released " + GameSupport.Show(scan.OtherBuildOf) + ", perhaps a test version. Not tested with it: " + Names(onOther) + ".", Exactly(onOther));
+            PathText.Text = "LethalFantasy " + GameSupport.Show(scan.GameVersion, scan.OtherBuildOf) + "   ·   manager " + Util.Show(Program.Version) + "   ·   " + game.Root;
             warnings = lines.Where(l => l[0] == '⚠').Select(l => l.Substring(1).Replace("|", ": ")).ToList();
             CleanButton.IsEnabled = scan.CleanPossible || changed; // changed: the button says why not
             CleanButton.ToolTip = CleanButton.IsEnabled ? "Starts the game once without mods, for example to find out whether a problem comes from a mod. Nothing is turned off or changed." : NoClean;
@@ -296,7 +311,7 @@ namespace LFModManager.UI
             Cards.Children.Clear();
             tiles.Clear();
             if (ManagerUpdate)
-                Tile("manager", null, false, "⬆ Update", "Accent", "Mod Manager", "Version " + Util.Show(managerRelease.Version) + " is available", "Accent", "You have " + Util.Show(Program.Version) + ".", ActionButton("Update", true, async () => await UpdateManager()));
+                Tile("manager", "Manager", false, "⬆ Update", "Accent", "Mod Manager", "Version " + Util.Show(managerRelease.Version) + " is available", "Accent", "You have " + Util.Show(Program.Version) + ".", ActionButton("Update", true, async () => await UpdateManager()));
             DrawBepInEx();
             foreach (var m in Catalog.Mods) Safely("mod:" + m.Id, m.Name, () => DrawMod(m));
             if (newMods.Count > 0)
@@ -358,7 +373,7 @@ namespace LFModManager.UI
             var trust = scan.BepInExTrust;
             var off = scan.BepInExPresent && scan.BepInExOff != null;
             var fine = scan.BepInExPresent && !wrong && !off && trust == Trust.Signed;
-            Tile("BepInEx", null, !scan.BepInExPresent, fine ? "✔ On" : !scan.BepInExPresent ? "Install first" : wrong ? "⚠ Wrong version" : trust == Trust.Modified ? "⚠ Changed" : off ? "⚠ Turned off" : "⚠ Not checked", fine ? "Good" : scan.BepInExPresent && !wrong && trust == Trust.Modified ? "Bad" : "Warn",
+            Tile("BepInEx", "BepInEx", !scan.BepInExPresent, fine ? "✔ On" : !scan.BepInExPresent ? "Install first" : wrong ? "⚠ Wrong version" : trust == Trust.Modified ? "⚠ Changed" : off ? "⚠ Turned off" : "⚠ Not checked", fine ? "Good" : scan.BepInExPresent && !wrong && trust == Trust.Modified ? "Bad" : "Warn",
                 "BepInEx", wrong ? "⚠ The mods need version 5" : !scan.BepInExPresent ? "Not installed" : trust == Trust.Signed ? "✔ Original and unchanged" : trust == Trust.Modified ? "⚠ CHANGED" : "⚠ Cannot be checked",
                 !wrong && scan.BepInExPresent && trust == Trust.Modified ? "Bad" : wrong || !scan.BepInExPresent || trust != Trust.Signed ? "Warn" : "Good",
                 "Loads the mods. Status: " + scan.BepInExText + "." + (off ? "\n⚠ Turned off: " + scan.BepInExOff + ". The game starts without mods. “Restore original” turns it on again." : "") + (scan.BepInExPresent ? "\n" + LastRun.Text(lastRun, off ? null : LastStart, settings.CleanAt()) : ""), buttons.ToArray());
@@ -371,16 +386,35 @@ namespace LFModManager.UI
             var newer = r != null && (i?.Version == null || r.Version > i.Version);
             var buttons = new List<Button>();
             var text = m.Description;
-            if (i != null) text += "\nInstalled: " + Util.Show(i.Version) + (i.Disabled ? " (turned off)" : "") + "   ·   " + GameSupport.Text(i.GameVersions, scan.GameVersion);
+            if (i != null) text += "\nInstalled: " + Util.Show(i.Version) + (i.Disabled ? " (turned off)" : "");
             var waits = i == null && r != null && !r.HasSignature;
             if (waits) text += "\nThe newest release (" + Util.Show(r.Version) + ") is not signed yet, and the Mod Manager installs signed releases only. An “Install” button appears here when there is one.";
-            else if (i == null && !known && m.BuiltInPath == null) text += "\nPress “Check for updates” to see whether it can be installed.";
+            else if (i == null && !known && m.BuiltInPath == null) text += "\nⓘ Press “Check for updates” to see whether it can be installed.";
             else if (known) text += (i == null ? "\n" : "   ·   ") + (r == null ? "No release on GitHub" : "Latest: " + Util.Show(r.Version) + (r.HasSignature ? " (signature is checked before installing)" : " (not signed yet – cannot be installed)"));
+            var held = Held(m);
+            if (newer && r.HasSignature && r.Version != null) // before the download: from the table in its repository, or the list in this program
+            {
+                var said = GameSupport.Text(tested.Of(m.Id, r.Version), scan.GameVersion, scan.OtherBuildOf);
+                var sign = said[0] == '✔' || said[0] == '⚠' ? said.Substring(0, 2) : "";
+                text += "\n" + sign + "Version " + Util.Show(r.Version) + ": " + said.Substring(sign.Length) + (held ? ". The version you have fits." : "");
+                if (tested.Note(m.Id, r.Version) is string about) text += "\nⓘ Known about " + Util.Show(r.Version) + ": " + about;
+            }
+            if (i != null) text += "\n" + GameSupport.Text(i.GameVersions, scan.GameVersion, scan.OtherBuildOf);
+            if (i != null && i.Proven && tested.Note(m.Id, i.Version) is string known_) text += "\nⓘ Known: " + known_;
+            var ran = i == null ? null : lastRun?.ProblemsOf(i, game); // null = not known
+            if (ran?.Count > 0) text += "\n⚠ The last run shows " + (ran.Count == 1 ? "a problem" : ran.Count + " problems") + " with this mod, part of it may not work. In the log: " + (ran[0].Length > 200 ? ran[0].Substring(0, 200) + "…" : ran[0]);
+            else if (ran != null) text += "\nIt ran the last time without a problem in the log. That does not prove that everything works.";
             var voices = VoicePacks.Of(game, i);
             if (voices != null) text += "\n" + voices.Text;
             if (m.Note != null) text += "\n" + m.Note;
             if (r != null && r.HasSignature && r.Version != null && (newer || (i.Trust != Trust.Signed || i.ByHand && m.Id == "SimHubHaptics") && r.Version == i.Version))
-                buttons.Add(ActionButton(i == null ? "Install" : newer ? "Update" : "Replace with signed", true, async () => await Run(t => t.InstallMod(m, r)), scan.BepInExPresent));
+                buttons.Add(ActionButton(i == null ? "Install" : held ? "Update anyway" : newer ? "Update" : "Replace with signed", !held, async () => await Run(t => t.InstallMod(m, r)), scan.BepInExPresent));
+            if (i == null && !known && m.BuiltInPath == null)
+            {
+                Button find = null;
+                find = ActionButton("Check for updates", true, async () => { if (!CheckButton.IsEnabled) return; find.IsEnabled = false; find.Content = "Checking…"; System.Windows.Automation.AutomationProperties.SetName(find, "Checking…"); await Check(); }); // becomes “Install” when there is a signed release
+                buttons.Add(find);
+            }
             if (m.BuiltInPath != null && i?.Trust != Trust.Signed) buttons.Add(ActionButton(i == null ? "Install" : i.Proven ? "Update" : "Replace", true, async () => await Run(t => t.InstallBuiltIn(m)), scan.BepInExPresent));
             if (i != null)
             {
@@ -419,9 +453,11 @@ namespace LFModManager.UI
                 buttons.Add(crucible);
             }
             var good = i?.Trust == Trust.Signed;
-            var update = i != null && newer && r.HasSignature;
-            var brief = i == null ? (waits ? "Not signed yet" : "Not installed") : update ? "⬆ Update" : i.Disabled ? (i.Proven ? "Off" : "⚠ Off") : i.Blocked ? "⛔ Blocked" : voices?.Missing == true ? "⚠ No voices" : good ? "✔ On" : i.Proven ? "ⓘ On" : "⚠ Not signed";
-            Tile(m.Id, m.Id, i == null || i.Disabled, brief, i == null || i.Disabled && !update && i.Proven ? "Soft" : update ? "Accent" : i.Proven && !i.Disabled && voices?.Missing == true ? "Warn" : good ? "Good" : i.Proven ? "Accent" : i.Blocked && !i.Disabled ? "Bad" : "Warn", m.Name, i == null ? (waits ? "ⓘ Cannot be installed yet" : "Not installed") : (good ? "✔ " : i.Proven ? "ⓘ " : i.Blocked ? "⛔ BLOCKED: " : "⚠ ") + i.TrustText, i == null ? "Soft" : good ? "Good" : i.Proven ? "Accent" : i.Blocked ? "Bad" : "Warn", text, buttons.ToArray());
+            var update = i != null && newer && r.HasSignature && !held;
+            var untested = i != null && !i.Disabled && i.Proven && !update && voices?.Missing != true && GameSupport.Untested(i.GameVersions, scan.GameVersion, scan.OtherBuildOf);
+            var failing = i != null && !i.Disabled && i.Proven && !update && voices?.Missing != true && ran?.Count > 0;
+            var brief = failing ? "⚠ Errors last run" : untested ? (ran != null ? "⚠ Untested, ran OK" : "⚠ Untested") : i == null ? (waits ? "Not signed yet" : "Not installed") : update ? "⬆ Update" : i.Disabled ? (i.Proven ? "Off" : "⚠ Off") : i.Blocked ? "⛔ Blocked" : voices?.Missing == true ? "⚠ No voices" : good ? "✔ On" : i.Proven ? "ⓘ On" : "⚠ Not signed";
+            Tile(m.Id, m.Id, i == null || i.Disabled, brief, failing || untested ? "Warn" : i == null || i.Disabled && !update && i.Proven ? "Soft" : update ? "Accent" : i.Proven && !i.Disabled && voices?.Missing == true ? "Warn" : good ? "Good" : i.Proven ? "Accent" : i.Blocked && !i.Disabled ? "Bad" : "Warn", m.Name, i == null ? (waits ? "ⓘ Cannot be installed yet" : "Not installed") : (good ? "✔ " : i.Proven ? "ⓘ " : i.Blocked ? "⛔ BLOCKED: " : "⚠ ") + i.TrustText, i == null ? "Soft" : good ? "Good" : i.Proven ? "Accent" : i.Blocked ? "Bad" : "Warn", text, buttons.ToArray());
         }
 
         void AddUndo(List<Button> buttons, string subject, string name)
@@ -464,7 +500,7 @@ namespace LFModManager.UI
             var body = new StackPanel();
             body.Children.Add(picture);
             body.Children.Add(new TextBlock { Text = title, Foreground = Color("Text"), FontWeight = FontWeights.SemiBold, FontSize = 12, Height = 33, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis, Margin = new Thickness(0, 6, 0, 2) });
-            body.Children.Add(new TextBlock { Text = brief, Foreground = Color(briefColor), FontSize = 11.5, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.NoWrap, TextTrimming = TextTrimming.CharacterEllipsis });
+            body.Children.Add(new TextBlock { Text = brief, Foreground = Color(briefColor), FontSize = 11.5, TextAlignment = TextAlignment.Center, TextWrapping = TextWrapping.Wrap, TextTrimming = TextTrimming.CharacterEllipsis });
             var tile = new Button { Content = body, Style = (Style)FindResource("Tile"), Padding = new Thickness(2, 7, 2, 7), Margin = new Thickness(0, 0, 2, 2), ToolTip = title + "\n" + brief, Tag = title + ", " + brief };
             tile.Click += (s, e) =>
             {
@@ -485,7 +521,13 @@ namespace LFModManager.UI
                 DetailIcon.Child = ModIcon(icon, title, 64);
                 DetailTitle.Text = title;
                 Details.Children.Add(new TextBlock { Text = state, Foreground = Color(stateColor), Margin = new Thickness(0, 6, 0, 0) });
-                foreach (var line in text.Split('\n')) Details.Children.Add(new TextBlock { Text = line, Style = (Style)FindResource("SoftText"), FontSize = 13, Margin = new Thickness(0, 6, 0, 0) });
+                foreach (var line in text.Split('\n'))
+                {
+                    var t = new TextBlock { Text = line, Style = (Style)FindResource("SoftText"), FontSize = 13, Margin = new Thickness(0, 6, 0, 0) };
+                    if (line.StartsWith("ⓘ", StringComparison.Ordinal)) { t.Foreground = Color("Accent"); t.FontWeight = FontWeights.SemiBold; } // what to do next
+                    if (line.StartsWith("⚠", StringComparison.Ordinal)) t.Foreground = Color("Warn");
+                    Details.Children.Add(t);
+                }
                 Buttons(buttons.Where(b => b.Tag == null).ToList(), 0);
                 var reading = buttons.Where(b => b.Tag != null).ToList();
                 if (reading.Count > 0 && reading.Count < buttons.Length) Actions.Children.Add(new Border { Height = 1, Background = Color("Line"), Margin = new Thickness(0, 4, 0, 10) });
@@ -523,13 +565,13 @@ namespace LFModManager.UI
         {
             if (tiles.Count == 0 || Middle.ActualWidth == 0) return;
             const int around = 8, least = 72, biggest = 140; // around = margin, padding and border of a tile
-            const int texts = 92; // height of a tile without its icon
+            int Texts(double w) => w < 120 ? 108 : 92; // height of a tile without its icon; the state needs two lines on a narrow one
             var lines = Cards.Children.OfType<Border>().Count() * 14;
             var room = Middle.ActualWidth - 12 - lines - (selected == null ? 0 : DetailBox.Width + DetailBox.Margin.Left); // 12 = scroll bar
             int Rows(double w) { var n = Math.Max(1, (int)(room / (w + around))); return (tiles.Count + n - 1) / n; }
-            var height = Math.Max(least + texts, Middle.ActualHeight - (selected == null ? 40 : 0)); // 40 = the hint below
+            var height = Math.Max(least + Texts(least), Middle.ActualHeight - (selected == null ? 40 : 0)); // 40 = the hint below
             double width = biggest + 14;
-            while (width > least && Rows(width) * (width - 14 + texts) > height) width -= 2;
+            while (width > least && Rows(width) * (width - 14 + Texts(width)) > height) width -= 2;
             var rows = Rows(width);
             foreach (var t in tiles.Values)
             {
@@ -617,9 +659,15 @@ namespace LFModManager.UI
             tile.Focus(); // the keyboard goes on from there
         }
 
-        /// <summary>The built-in picture of a known mod; the first letter for everything else, so a stranger never looks like an official mod.</summary>
+        /// <summary>The built-in picture of a known mod, of BepInEx and of the manager; the first letter for everything else, so a stranger never looks like an official mod.</summary>
         FrameworkElement ModIcon(string id, string title, double size)
         {
+            if (id == "BepInEx") // its own logo, unchanged, on the ground of the other icons
+            {
+                var logo = new Image { Source = new System.Windows.Media.Imaging.BitmapImage(new Uri("pack://application:,,,/UI/bepinex_logo.png")), Margin = new Thickness(size * 0.09) };
+                RenderOptions.SetBitmapScalingMode(logo, BitmapScalingMode.HighQuality);
+                return new Border { Width = size, Height = size, CornerRadius = new CornerRadius(14), Background = new SolidColorBrush(System.Windows.Media.Color.FromRgb(0x19, 0x15, 0x28)), BorderBrush = Color("Line"), BorderThickness = new Thickness(1), Child = logo };
+            }
             if (id != null)
             {
                 var brush = new ImageBrush(new System.Windows.Media.Imaging.BitmapImage(new Uri("pack://application:,,,/UI/mods/" + id + ".png")));
@@ -756,9 +804,22 @@ namespace LFModManager.UI
             await Refresh();
         }
 
+        async void OnProblems(object sender, RoutedEventArgs e)
+        {
+            await Refresh(); // the game may have run since
+            var text = ProblemReport.Text(scan, lastRun, game);
+            if (!MessageWindow.Ask("Report problems", "Copy this text and paste it into your report, for example on the GitHub page of the mod. The names of your folders and of your user are left out, and nothing is sent.\n\n" + text, "Copy", "Close")) return;
+            try { Clipboard.SetText(text); }
+            catch (Exception) { MessageWindow.Tell("Report problems", "The clipboard is in use by another program. Try again.", true); }
+        }
         async void OnReport(object sender, RoutedEventArgs e) { await Refresh(); Process.Start(new ActivityLog(game).ReportFile); }
         void OnSupport(object sender, RoutedEventArgs e) => new SupportWindow { Owner = this }.ShowDialog();
         void OnSecurity(object sender, RoutedEventArgs e) => new TermsWindow(true) { Owner = this }.ShowDialog();
+        void OnChangelog(object sender, RoutedEventArgs e)
+        {
+            var docs = ModDocs.Of(game, Catalog.Mods.First(m => m.BuiltInPath != null), null); // its plugins are described in the manager's own texts
+            new DocumentWindow(game, web, "Mod Manager " + Util.Show(Program.Version), docs, docs.First(ModDocs.IsChangelog)) { Owner = this }.ShowDialog();
+        }
         void OnFolder(object sender, RoutedEventArgs e) => Process.Start("explorer.exe", "\"" + game.Root + "\"");
 
         void OnSettings(object sender, RoutedEventArgs e)
